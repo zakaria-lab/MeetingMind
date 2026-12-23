@@ -387,12 +387,7 @@ MeetingMind/
 - Les données de développement sont **entièrement fictives**.
 - Conception alignée sur la loi marocaine **09-08** (protection des données personnelles).
 
-## ⚠️ Limites connues
 
-- Pas de diarisation automatique : les intervenants sont nommés lors de la relecture (obligatoire avant l'analyse).
-- WER mesuré sur une voix de synthèse : à reconfirmer sur des enregistrements réels.
-- Quota gratuit du modèle de langage limité ; une réunion longue consomme plusieurs requêtes.
-- n8n tourne en local : un backend hébergé ne peut pas le joindre sans tunnel.
 
 ## 🔮 Pistes d'amélioration
 
