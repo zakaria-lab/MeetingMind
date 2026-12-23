@@ -123,29 +123,32 @@ Projet d'école (ingénierie IA et Data Science, EMSI Marrakech) : la rigueur, l
 
 ```mermaid
 flowchart LR
-    subgraph NAV["🖥️ Navigateur"]
-        UI["Interface React<br/>Vite 5 · TypeScript"]
-        REC["MediaRecorder<br/>morceaux de 10 s"]
+    subgraph front["Navigateur"]
+        ui["Interface React<br/>Vite 5, TypeScript"]
+        mic["MediaRecorder<br/>morceaux de 10 s"]
     end
-    subgraph API["⚙️ Backend FastAPI"]
-        R["Routeurs"]
-        S["Services métier<br/>prétraitement · garde-fous<br/>dates · horodatages"]
-        J["JobRunner<br/>traitements de fond"]
+    subgraph back["Backend FastAPI"]
+        routes["Routeurs HTTP"]
+        svc["Services métier<br/>garde-fous, dates, horodatages"]
+        jobs["JobRunner<br/>traitements de fond"]
     end
-    LLM["🧠 Gemini 2.5 Flash<br/>(LLMClient)"]
-    W["🎧 faster-whisper<br/>local, CPU int8"]
-    DB[("🐘 PostgreSQL 17<br/>Alembic · RLS")]
-    N8N["🔁 n8n local"]
-    G["📅 Google Calendar<br/>✉️ Gmail"]
+    llm["Gemini 2.5 Flash<br/>LLMClient"]
+    whisper["faster-whisper<br/>local, CPU int8"]
+    db[("PostgreSQL 17<br/>Alembic, RLS")]
+    n8n["n8n local"]
+    google["Google Calendar<br/>et Gmail"]
 
-    UI -- "HTTPS / JSON" --> R
-    REC -- "PUT chunks" --> R
-    R --> S --> DB
-    S --> LLM
-    R --> J --> W
-    J --> DB
-    S -- "webhook + secret" --> N8N --> G
-    N8N -- "calendar_event_id" --> R
+    ui -->|HTTPS JSON| routes
+    mic -->|morceaux audio| routes
+    routes --> svc
+    svc --> db
+    svc --> llm
+    routes --> jobs
+    jobs --> whisper
+    jobs --> db
+    svc -->|webhook et secret| n8n
+    n8n --> google
+    n8n -->|calendar_event_id| routes
 ```
 
 ### Pipeline d'analyse
