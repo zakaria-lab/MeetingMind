@@ -1,0 +1,41 @@
+Alexandre : Bonjour Sarah, bonjour Romain. Faisons le point sur nos processus de développement.
+Sarah : Bonjour Alexandre, j'ai préparé un état des lieux de notre pipeline d'intégration.
+Romain : Bonjour à tous les deux, prêt à discuter de nos pratiques de revue de code.
+Alexandre : Le premier point concerne la stabilité de la branche principale.
+Sarah : Trop de modifications sont fusionnées alors que des tests unitaires sont en échec.
+Romain : C'est vrai, certains développeurs outrepassent la vérification automatique pour aller plus vite.
+Alexandre : C'est inadmissible, cela bloque l'ensemble de l'équipe à chaque livraison.
+Sarah : Nous devons verrouiller les paramètres du dépôt pour interdire cette pratique.
+Alexandre : Nous actons l'obligation de réussite des tests avant toute fusion de pull request.
+Romain : C'est une excellente règle, cela assurera la continuité du service.
+Alexandre : Sarah, que faut-il faire concrètement dans le pipeline d'intégration continue ?
+Sarah : Il faut adapter le script de build pour bloquer automatiquement la validation.
+Alexandre : Quand peux-tu terminer cette configuration ?
+Sarah : Je livre la mise à jour du script de build d'ici le 5 décembre 2026.
+Alexandre : Très bien. Passons au deuxième sujet : la documentation technique.
+Romain : Les derniers arrivants ont eu des difficultés à installer leur environnement de dev.
+Sarah : Oui, le fichier README d'installation n'a pas été rafraîchi depuis les nouvelles dépendances.
+Alexandre : Romain, peux-tu t'atteler à refondre cette documentation d'onboarding ?
+Romain : Je vais réécrire la documentation d'accueil pour les nouveaux arrivants sans fixer d'échéance pour le moment.
+Alexandre : D'accord, fais cela en tâche de fond au fil de l'eau.
+Sarah : Faut-il aussi prévoir des sessions de tutorat avec les arrivants ?
+Romain : Pas nécessairement, une documentation claire et à jour suffira amplement.
+Alexandre : Parfait, nous ferons le point sur l'avancement à la prochaine rétrospection.
+Sarah : C'est noté pour ma part.
+Romain : Tout est limpide pour moi également.
+Alexandre : Merci pour cet échange efficace et constructif.
+Sarah : Merci Alexandre, bonne journée.
+Romain : Bonne journée à vous deux.
+Alexandre : Au revoir tout le monde.
+Sarah : À bientôt.
+Romain : À bientôt.
+Alexandre : Bon après-midi.
+Sarah : Merci, toi aussi.
+Romain : Salut.
+Alexandre : Salut.
+Sarah : Au revoir.
+Romain : Au revoir.
+Alexandre : Fin de session.
+Sarah : À demain.
+Romain : À demain.
+Alexandre : C'est tout pour aujourd'hui.

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d0f13"/><stop offset="1" stop-color="#171b2e"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa5ff"/><stop offset="1" stop-color="#4255ff"/></linearGradient>
+<radialGradient id="glow" cx="0.78" cy="0.5" r="0.45"><stop offset="0" stop-color="#4255ff" stop-opacity="0.35"/><stop offset="1" stop-color="#4255ff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1280" height="320" rx="24" fill="url(#bg)"/>
+<rect width="1280" height="320" rx="24" fill="url(#glow)"/>
+<g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="72" y="70" width="64" height="64" rx="16" fill="#ffffff"/>
+<g stroke="#0d0f13" stroke-width="5" stroke-linecap="round"><line x1="90" y1="96" x2="90" y2="108"/><line x1="100" y1="88" x2="100" y2="116"/><line x1="110" y1="82" x2="110" y2="122"/><line x1="120" y1="92" x2="120" y2="112"/></g>
+<text x="156" y="118" font-size="44" font-weight="700" fill="#ffffff">MeetingMind <tspan fill="#9aa5ff">AI</tspan></text>
+<text x="72" y="196" font-size="30" font-weight="600" fill="#ffffff">Vos réunions, <tspan fill="#9aa5ff">transformées en actions</tspan></text>
+<text x="72" y="240" font-size="19" fill="#b9bfca">Whisper local · extraction vérifiée · validation humaine · Calendar &amp; Gmail via n8n</text>
+</g>
+<rect x="950" y="146" width="9" height="29" rx="4.5" fill="url(#g)" opacity="0.65"/><rect x="968" y="133" width="9" height="54" rx="4.5" fill="url(#g)" opacity="0.74"/><rect x="986" y="114" width="9" height="93" rx="4.5" fill="url(#g)" opacity="0.88"/><rect x="1004" y="128" width="9" height="64" rx="4.5" fill="url(#g)" opacity="0.78"/><rect x="1022" y="96" width="9" height="128" rx="4.5" fill="url(#g)" opacity="1.00"/><rect x="1040" y="120" width="9" height="80" rx="4.5" fill="url(#g)" opacity="0.83"/><rect x="1058" y="138" width="9" height="45" rx="4.5" fill="url(#g)" opacity="0.71"/><rect x="1076" y="109" width="9" height="102" rx="4.5" fill="url(#g)" opacity="0.91"/><rect x="1094" y="125" width="9" height="70" rx="4.5" fill="url(#g)" opacity="0.80"/><rect x="1112" y="142" width="9" height="35" rx="4.5" fill="url(#g)" opacity="0.67"/><rect x="1130" y="115" width="9" height="90" rx="4.5" fill="url(#g)" opacity="0.86"/><rect x="1148" y="134" width="9" height="51" rx="4.5" fill="url(#g)" opacity="0.73"/><rect x="1166" y="146" width="9" height="29" rx="4.5" fill="url(#g)" opacity="0.65"/><rect x="1184" y="123" width="9" height="74" rx="4.5" fill="url(#g)" opacity="0.81"/><rect x="1202" y="104" width="9" height="112" rx="4.5" fill="url(#g)" opacity="0.94"/><rect x="1220" y="130" width="9" height="61" rx="4.5" fill="url(#g)" opacity="0.76"/><rect x="1238" y="141" width="9" height="38" rx="4.5" fill="url(#g)" opacity="0.69"/>
+</svg>

@@ -1,0 +1,143 @@
+{
+  "name": "MeetingMind - Rappels quotidiens",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "637cc9f3-003e-5fc6-a8f9-fae2302001af",
+      "name": "Chaque jour à 8 h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "let apiUrl = 'http://127.0.0.1:8000';\ntry {\n  if ($env.MEETINGMIND_API_URL) apiUrl = $env.MEETINGMIND_API_URL;\n} catch (e) {\n  // Accès aux variables d'environnement bloqué par n8n : valeur par défaut.\n}\napiUrl = apiUrl.replace(/\\/+$/, '');\n\n// Destinataire du récapitulatif : variable MEETINGMIND_RECAP_EMAIL si n8n\n// l'autorise, sinon remplacer l'adresse ci-dessous.\nlet recapEmail = 'votre.adresse+meetingmind@gmail.com';\ntry {\n  if ($env.MEETINGMIND_RECAP_EMAIL) recapEmail = $env.MEETINGMIND_RECAP_EMAIL;\n} catch (e) {\n  // Accès aux variables d'environnement bloqué par n8n.\n}\nreturn [{ json: { api_url: apiUrl, recap_email: recapEmail } }];"
+      },
+      "id": "b465868e-a7eb-54ab-a585-7a79a6fd5d4b",
+      "name": "Configuration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.api_url }}/n8n/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "36134fcf-7784-5974-94d2-88400291c222",
+      "name": "Tâches ouvertes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Tâches non terminées en retard ou à échéance sous 3 jours ; rien à signaler :\n// aucune sortie, donc aucun e-mail.\nconst config = $('Configuration').first().json;\nconst today = $now.setZone('Africa/Casablanca').startOf('day');\nconst limit = today.plus({ days: 3 });\n\nconst lignes = (t) => `- ${t.description} (${t.responsable || 'sans responsable'}, ` +\n  `échéance ${t.echeance_date}, réunion « ${t.reunion_titre} »)`;\n\nconst tasks = $input.all().map((item) => item.json).filter((t) => t && t.echeance_date);\nconst enRetard = [];\nconst bientot = [];\nfor (const t of tasks) {\n  if (t.statut === 'terminee') continue;\n  const d = DateTime.fromISO(t.echeance_date, { zone: 'Africa/Casablanca' });\n  if (d < today) enRetard.push(t);\n  else if (d <= limit) bientot.push(t);\n}\n\nif (enRetard.length === 0 && bientot.length === 0) return [];\n\nconst parties = [];\nif (enRetard.length) parties.push(`En retard (${enRetard.length}) :\\n` + enRetard.map(lignes).join('\\n'));\nif (bientot.length) parties.push(`Échéance sous 3 jours (${bientot.length}) :\\n` + bientot.map(lignes).join('\\n'));\n\nreturn [{\n  json: {\n    to: config.recap_email,\n    subject: `[MeetingMind] ${enRetard.length} en retard, ${bientot.length} à échéance proche`,\n    text: `Bonjour,\\n\\n${parties.join('\\n\\n')}\\n\\nRécapitulatif envoyé automatiquement par MeetingMind AI.`,\n  },\n}];"
+      },
+      "id": "1a4aec1c-31e4-5f56-865c-29e1e3ee6eda",
+      "name": "Filtrer et composer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b08f2325-897c-5645-96ce-088d984fa0d4",
+      "name": "E-mail récapitulatif",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Chaque jour à 8 h": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Tâches ouvertes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tâches ouvertes": {
+      "main": [
+        [
+          {
+            "node": "Filtrer et composer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrer et composer": {
+      "main": [
+        [
+          {
+            "node": "E-mail récapitulatif",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Casablanca"
+  },
+  "active": false
+}

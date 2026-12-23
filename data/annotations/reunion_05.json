@@ -1,0 +1,38 @@
+{
+  "resume": "Planification et calendrier de lancement de la campagne promotionnelle de rentrée avec attribution des actions de design et d'acquisition.",
+  "sujets": [
+    "Campagne commerciale",
+    "Visuels publicitaires",
+    "Acquisition et ciblage",
+    "Suivi budgétaire"
+  ],
+  "decisions": [
+    {
+      "texte": "Lancer la campagne promotionnelle de rentrée.",
+      "source": "Nous décidons de lancer la campagne promotionnelle de rentrée."
+    }
+  ],
+  "taches": [
+    {
+      "description": "Finaliser les visuels publicitaires.",
+      "responsable": "Emma",
+      "echeance_texte": "vendredi prochain",
+      "echeance_date": null,
+      "source": "Je vais finaliser les visuels publicitaires pour vendredi prochain."
+    },
+    {
+      "description": "Prendre en charge le ciblage des annonces sponsorisées.",
+      "responsable": "Hugo",
+      "echeance_texte": "d'ici deux semaines",
+      "echeance_date": null,
+      "source": "Je prends en charge le ciblage des annonces d'ici deux semaines."
+    },
+    {
+      "description": "Transmettre le bilan prévisionnel au comité de direction.",
+      "responsable": "Lucas",
+      "echeance_texte": "avant la fin du mois",
+      "echeance_date": null,
+      "source": "Je m'occupe de transmettre le bilan prévisionnel avant la fin du mois."
+    }
+  ]
+}

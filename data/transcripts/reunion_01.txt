@@ -1,0 +1,42 @@
+Sophie : Bonjour à tous, merci d'être présents pour cette réunion de cadrage technique.
+Marc : Bonjour Sophie, nous avons plusieurs points majeurs à trancher ce matin.
+Julien : Bonjour à l'équipe, je suis prêt pour faire le point sur la base de données.
+Camille : Bonjour, je ferai le point sur l'infrastructure d'hébergement.
+Sophie : Commençons par le choix de la base de données pour notre nouveau socle.
+Marc : Nous avons comparé MySQL et PostgreSQL durant deux semaines d'essais.
+Julien : Les performances en lecture et la gestion JSON penchent clairement pour PostgreSQL.
+Marc : Absolument, PostgreSQL offre un meilleur support pour nos volumes de données.
+Camille : Est-ce que cela pose une contrainte sur les outils de monitoring existants ?
+Julien : Non, nos sondes actuelles sont parfaitement compatibles.
+Sophie : Avons-nous un accord général sur ce point ?
+Marc : Nous validons l'adoption de PostgreSQL en remplacement de MySQL.
+Sophie : Parfait, la décision est enregistrée. Julien, comment s'organise la suite ?
+Julien : Il faut formaliser les étapes de bascule et tester les scripts de transition.
+Sophie : Julien, peux-tu t'engager sur une date pour ce document de cadrage ?
+Julien : Je prends en charge la rédaction du plan de migration pour le 15 décembre 2026.
+Marc : Excellent. Passons au deuxième sujet : l'orchestration des conteneurs.
+Camille : Nous hésitions entre Docker Swarm et Kubernetes pour la production.
+Sophie : Nos besoins de scalabilité automatique justifient d'aller vers Kubernetes.
+Marc : Je suis d'accord, c'est le standard de l'industrie pour notre taille d'équipe.
+Julien : L'apprentissage sera un peu plus long, mais les bénéfices à moyen terme sont clairs.
+Sophie : La décision est actée, nous migrons tous les services vers Kubernetes.
+Camille : Très bien, il va falloir monter un environnement bac à sable pour l'équipe.
+Sophie : Camille, tu as la main là-dessus ?
+Camille : Je vais configurer le cluster Kubernetes de test d'ici le 20 décembre 2026.
+Marc : Il faudra aussi vérifier les coûts d'infrastructure associés.
+Sophie : Tout à fait, nous surveillerons la facturation cloud chaque semaine.
+Julien : Avez-vous besoin d'une démonstration des flux réseau avant la validation finale ?
+Marc : Ce ne sera pas nécessaire à ce stade, le plan d'architecture suffit.
+Camille : Je partagerai les accès au cluster dès qu'il sera opérationnel.
+Sophie : Merci Camille. Y a-t-il d'autres questions sur ces deux chantiers ?
+Julien : Pas de mon côté, les priorités sont claires.
+Marc : Tout me semble parfaitement cadré pour cette fin d'année.
+Camille : Rien à ajouter, nous pouvons lancer les premiers travaux.
+Sophie : Merci à tous pour votre efficacité.
+Marc : Bonne journée et bon travail.
+Julien : À bientôt, bonne journée.
+Camille : Au revoir tout le monde.
+Sophie : La séance est levée.
+Marc : À la semaine prochaine.
+Julien : À la prochaine.
+Camille : Salut.

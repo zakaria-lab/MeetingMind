@@ -1,0 +1,41 @@
+Guillaume : Salut tout le monde, vous avez passé un bon week-end ?
+Laura : Salut Guillaume ! Oui, super, je suis allée randonner en forêt avec mon chien.
+Nicolas : Salut à vous deux. Moi j'ai regardé le match de rugby, quelle fin incroyable !
+Guillaume : Ah oui, le drop à la dernière minute était complètement fou !
+Laura : Vous avez vu la météo pour cette semaine ? Il paraît qu'il va neiger jeudi.
+Nicolas : J'espère que les trains ne seront pas bloqués, sinon je reste en télétravail.
+Guillaume : Bon, c'est pas tout ça, prenons un café et passons à notre ordre du jour.
+Laura : Tout à fait, parlons de l'organisation de notre grand événement interne.
+Nicolas : Oui, le hackathon annuel que toute l'équipe technique attend avec impatience.
+Guillaume : La question principale est de savoir si on le fait sur une journée ou deux.
+Laura : Une seule journée est trop courte pour concevoir un prototype qui fonctionne.
+Nicolas : Je suis d'accord, deux jours permettent de créer une vraie émulation collective.
+Guillaume : Est-ce que le budget pour les repas et collations est suffisant pour deux jours ?
+Laura : Oui, la direction a accordé l'enveloppe spécifique pour cet événement.
+Guillaume : Très bien, nous actons l'organisation.
+Guillaume : Nous décidons d'organiser le hackathon annuel de l'entreprise sur deux jours complets.
+Nicolas : Génial, c'est une excellente nouvelle pour la cohésion d'équipe.
+Laura : Absolument, cela va stimuler la créativité de tous les pôles.
+Guillaume : Laura, peux-tu t'assurer de la logistique des locaux et des écrans ?
+Laura : Je m'occupe de réserver les salles et le matériel pour le 14 janvier 2027.
+Guillaume : Parfait Laura. Nicolas, sur la partie cadrage des sujets techniques ?
+Nicolas : Je vais rédiger le règlement et les défis d'ici le 19 janvier 2027.
+Guillaume : Super, nous serons prêts pour un lancement officiel fin janvier.
+Laura : Au fait, on commandera des pizzas ou des sushis pour le premier soir ?
+Nicolas : Ah, le grand débat annuel ! Moi je vote pour les pizzas italiennes au feu de bois.
+Guillaume : On fera un sondage informel la semaine précédente pour trancher ce dilemme culinaire.
+Laura : Ça marche, tant qu'il y a du bon café pour tenir pendant les sessions de code !
+Nicolas : Indispensable évidemment.
+Guillaume : Merci à vous deux d'avoir pris ce moment, même si on a un peu débordé sur le bavardage.
+Laura : Ça fait du bien de rire un peu le lundi matin !
+Nicolas : Tout à fait, bonne journée à tous.
+Guillaume : Bonne journée à vous deux.
+Laura : À plus tard !
+Nicolas : À bientôt.
+Guillaume : Salut Laura, salut Nicolas.
+Laura : Salut.
+Nicolas : Salut.
+Guillaume : Séance terminée.
+Laura : C'est dans la boîte.
+Nicolas : À plus.
+Guillaume : Au revoir.

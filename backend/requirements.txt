@@ -1,0 +1,18 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+sqlalchemy
+pytest
+httpx
+python-multipart
+dateparser
+google-genai
+alembic
+psycopg[binary]
+PyJWT[crypto]
+# Transcription locale (phase 4) : modèle retenu en phase 3, CPU int8.
+faster-whisper==1.2.1
+# Épinglage obligatoire : faster-whisper 1.2.1 appelle av.open(metadata_errors=...),
+# argument supprimé dans PyAV 17 (voir docs/whisper-faisabilite.md).
+av>=16,<17

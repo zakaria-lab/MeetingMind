@@ -1,0 +1,31 @@
+{
+  "resume": "Revue des contrats prestataires écartant les hypothèses de changement à long terme et actant le maintien du prestataire actuel pour six mois.",
+  "sujets": [
+    "Contrat de maintenance",
+    "Évaluation des prestataires",
+    "Négociations tarifaires",
+    "Audit des livrables"
+  ],
+  "decisions": [
+    {
+      "texte": "Maintien du contrat avec le prestataire actuel pour une durée de six mois.",
+      "source": "Nous validons le maintien du contrat avec le prestataire actuel pour six mois."
+    }
+  ],
+  "taches": [
+    {
+      "description": "Entamer les négociations contractuelles et tarifaires.",
+      "responsable": "Benoit",
+      "echeance_texte": "15 janvier 2027",
+      "echeance_date": "2027-01-15",
+      "source": "Je vais entamer les négociations contractuelles d'ici le 15 janvier 2027."
+    },
+    {
+      "description": "Réaliser l'audit des livrables et de la qualité de service.",
+      "responsable": "Chloe",
+      "echeance_texte": "20 janvier 2027",
+      "echeance_date": "2027-01-20",
+      "source": "Je prends en charge l'audit des livrables pour le 20 janvier 2027."
+    }
+  ]
+}

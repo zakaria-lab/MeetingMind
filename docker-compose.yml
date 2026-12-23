@@ -1,0 +1,27 @@
+# Base PostgreSQL de développement et de test pour MeetingMind AI.
+# Lancement : docker compose up -d db
+# Port hôte 55432 : des PostgreSQL natifs occupent déjà 5432 et 5433 sur la machine de dev.
+# Identifiants factices, réservés au développement local (jamais en production).
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: meetingmind-db
+    environment:
+      POSTGRES_USER: meetingmind
+      POSTGRES_PASSWORD: meetingmind
+      POSTGRES_DB: meetingmind
+    ports:
+      - "55432:5432"
+    volumes:
+      - meetingmind-pgdata:/var/lib/postgresql/data
+      # Crée la base de test et les rôles anon / authenticated (comme Supabase).
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meetingmind -d meetingmind"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  meetingmind-pgdata:

@@ -1,0 +1,42 @@
+Valerie : Bonjour Benoit, bonjour Chloe. Merci de participer à cette revue des prestataires externes.
+Benoit : Bonjour Valerie, j'ai rassemblé les chiffres du dernier contrat de maintenance.
+Chloe : Bonjour tout le monde, je suis prête à analyser les performances de service.
+Valerie : Notre contrat principal arrive à son terme d'ici deux mois, nous devons nous positionner.
+Benoit : La qualité des interventions s'est améliorée, mais le coût reste significatif.
+Chloe : On pourrait peut-être basculer vers une solution concurrente ou changer de fournisseur à l'avenir.
+Valerie : C'est une idée à étudier, mais on pourrait peut-être simplement regarder ce qui existe sans rien décider.
+Benoit : Exactement, c'est une simple hypothèse pour le long terme, pas une décision aujourd'hui.
+Chloe : Oui, un changement immédiat désorganiserait complètement le support technique.
+Valerie : On pourrait éventuellement revoir toute notre architecture dans deux ans, mais ce n'est qu'une piste.
+Benoit : Tout à fait, ce ne sont que des réflexions exploratoires et non des arbitrages.
+Valerie : Revenons donc au concret : que décidons-nous pour le contrat en cours ?
+Benoit : Le renouvellement pour un semestre supplémentaire nous offre de la visibilité.
+Chloe : Je suis tout à fait favorable à cette continuité immédiate.
+Valerie : Nous validons le maintien du contrat avec le prestataire actuel pour six mois.
+Benoit : C'est enregistré, cette continuité stabilise les opérations.
+Valerie : Benoit, peux-tu t'occuper de cadrer la révision tarifaire avec eux ?
+Benoit : Je vais entamer les négociations contractuelles d'ici le 15 janvier 2027.
+Valerie : Parfait Benoit. Chloe, de ton côté, comment mesurer le respect des délais ?
+Chloe : Je prends en charge l'audit des livrables pour le 20 janvier 2027.
+Valerie : Excellent, cela nous permettra d'avoir un bilan rigoureux à mi-parcours.
+Benoit : Est-ce qu'on relancera une étude comparative au printemps prochain ?
+Valerie : Nous verrons cela plus tard, concentrons-nous sur les actions immédiates.
+Chloe : Très bien, les engagements sont clairs et limités dans le temps.
+Valerie : Merci à vous deux pour cette clarification.
+Benoit : Merci Valerie, bonne journée.
+Chloe : Bonne journée à tous les deux.
+Valerie : Au revoir et bon travail.
+Benoit : À bientôt.
+Chloe : À bientôt.
+Valerie : Bon après-midi.
+Benoit : Merci.
+Chloe : Merci.
+Valerie : Salut à tous.
+Benoit : Salut.
+Chloe : Salut.
+Valerie : La séance est levée.
+Benoit : À la prochaine.
+Chloe : À la prochaine.
+Valerie : Fin de transmission.
+Benoit : C'est noté.
+Chloe : Entendu.

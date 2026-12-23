@@ -1,0 +1,30 @@
+{
+  "resume": "Arbitrage et répartition des tâches pour la refonte du module de facturation entre l'équipe backend et l'équipe produit.",
+  "sujets": [
+    "Refonte de l'API de facturation",
+    "Spécifications techniques",
+    "Maquettes du portail de paiement"
+  ],
+  "decisions": [
+    {
+      "texte": "Refonte complète de l'API de facturation.",
+      "source": "Nous actons la refonte complète de l'API de facturation."
+    }
+  ],
+  "taches": [
+    {
+      "description": "Finaliser les spécifications techniques de l'API de facturation.",
+      "responsable": "Thomas Martin",
+      "echeance_texte": "18 décembre 2026",
+      "echeance_date": "2026-12-18",
+      "source": "Je vais finaliser les spécifications techniques de l'API pour le 18 décembre 2026."
+    },
+    {
+      "description": "Concevoir les maquettes du portail de paiement.",
+      "responsable": "Thomas Bernard",
+      "echeance_texte": "23 décembre 2026",
+      "echeance_date": "2026-12-23",
+      "source": "Je m'occupe de concevoir les maquettes du portail d'ici le 23 décembre 2026."
+    }
+  ]
+}

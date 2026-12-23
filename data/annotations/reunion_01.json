@@ -1,0 +1,47 @@
+{
+  "resume": "Réunion de cadrage technique consacrée au choix de la base de données et à la stratégie d'orchestration de conteneurs pour le nouveau socle applicatif.",
+  "sujets": [
+    "Base de données",
+    "Orchestration et infrastructure cloud"
+  ],
+  "decisions": [
+    {
+      "texte": "Adoption de PostgreSQL en remplacement de MySQL.",
+      "source": "Nous validons l'adoption de PostgreSQL en remplacement de MySQL."
+    },
+    {
+      "texte": "Migration de l'ensemble des services vers Kubernetes.",
+      "source": "La décision est actée, nous migrons tous les services vers Kubernetes."
+    }
+  ],
+  "taches": [
+    {
+      "description": "Rédaction du plan de migration vers PostgreSQL.",
+      "responsable": "Julien",
+      "echeance_texte": "15 décembre 2026",
+      "echeance_date": "2026-12-15",
+      "source": "Je prends en charge la rédaction du plan de migration pour le 15 décembre 2026."
+    },
+    {
+      "description": "Configuration du cluster Kubernetes de test.",
+      "responsable": "Camille",
+      "echeance_texte": "20 décembre 2026",
+      "echeance_date": "2026-12-20",
+      "source": "Je vais configurer le cluster Kubernetes de test d'ici le 20 décembre 2026."
+    },
+    {
+  "description": "Vérifier les coûts d'infrastructure associés.",
+  "responsable": null,
+  "echeance_texte": null,
+  "echeance_date": null,
+  "source": "Il faudra aussi vérifier les coûts d'infrastructure associés."
+},
+{
+  "description": "Partager les accès au cluster dès qu'il sera opérationnel.",
+  "responsable": "Camille",
+  "echeance_texte": null,
+  "echeance_date": null,
+  "source": "Je partagerai les accès au cluster dès qu'il sera opérationnel."
+}
+  ]
+}

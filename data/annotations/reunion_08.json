@@ -1,0 +1,30 @@
+{
+  "resume": "Organisation et cadrage logistique du hackathon annuel d'entreprise validé sur deux journées complètes malgré les digressions informelles.",
+  "sujets": [
+    "Hackathon annuel d'entreprise",
+    "Logistique et salles",
+    "Règlement et défis techniques"
+  ],
+  "decisions": [
+    {
+      "texte": "Organisation du hackathon annuel d'entreprise sur deux jours complets.",
+      "source": "Nous décidons d'organiser le hackathon annuel de l'entreprise sur deux jours complets."
+    }
+  ],
+  "taches": [
+    {
+      "description": "Réserver les salles et le matériel informatique.",
+      "responsable": "Laura",
+      "echeance_texte": "14 janvier 2027",
+      "echeance_date": "2027-01-14",
+      "source": "Je m'occupe de réserver les salles et le matériel pour le 14 janvier 2027."
+    },
+    {
+      "description": "Rédiger le règlement et les défis du hackathon.",
+      "responsable": "Nicolas",
+      "echeance_texte": "19 janvier 2027",
+      "echeance_date": "2027-01-19",
+      "source": "Je vais rédiger le règlement et les défis d'ici le 19 janvier 2027."
+    }
+  ]
+}

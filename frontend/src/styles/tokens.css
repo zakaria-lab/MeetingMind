@@ -1,0 +1,136 @@
+/*
+ * Jetons de design de MeetingMind AI.
+ * Style sobre inspiré des outils de notes de réunion : fonds blancs et gris très
+ * clairs, une seule couleur d'accent (bleu indigo), bordures fines, ombres douces.
+ * Thème sombre : préférence du système, sauf choix manuel (attribut data-theme).
+ * Contrastes vérifiés WCAG AA (texte courant >= 4,5:1).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Couleurs : thème clair */
+  --bg: #f9fafb;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --surface-hover: #f5f6f8;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text: #0d0f13;
+  --text-2: #4b5563;
+  --text-3: #6b7280;
+
+  --accent: #4255ff;
+  --accent-hover: #3443e6;
+  --accent-text: #3442d9;
+  --accent-soft: #ebedff;
+  --accent-ring: rgba(66, 85, 255, 0.35);
+  --on-accent: #ffffff;
+
+  --success: #0b694d;
+  --success-soft: #e3f5ec;
+  --warning: #92400e;
+  --warning-soft: #fef3c7;
+  --warning-border: #f5d27a;
+  --danger: #b42318;
+  --danger-soft: #fee4e2;
+  --danger-solid: #d92d20;
+
+  /* Ombres */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
+  --shadow-accent: 0 10px 24px rgba(66, 85, 255, 0.22);
+
+  /* Typographie : pile système (aucune police à télécharger) */
+  --font: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.875rem;
+  --fs-3xl: 2.375rem;
+
+  /* Espacements (base 4 px) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+
+  /* Rayons */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-pill: 9999px;
+
+  /* Mise en page */
+  --sidebar-w: 248px;
+  --content-max: 1120px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Thème sombre : préférence système (sans choix manuel contraire) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0d0f13;
+    --surface: #15181e;
+    --surface-2: #1d2027;
+    --surface-hover: #1b1e25;
+    --border: #2a2f38;
+    --border-strong: #3a404b;
+    --text: #f3f4f6;
+    --text-2: #b9bfca;
+    --text-3: #949cab;
+    --accent-text: #9aa5ff;
+    --accent-soft: rgba(66, 85, 255, 0.16);
+    --accent-ring: rgba(122, 135, 255, 0.5);
+    --success: #5cd3a5;
+    --success-soft: rgba(16, 185, 129, 0.14);
+    --warning: #f8c76b;
+    --warning-soft: rgba(245, 158, 11, 0.14);
+    --warning-border: rgba(245, 158, 11, 0.4);
+    --danger: #ff8a80;
+    --danger-soft: rgba(240, 68, 56, 0.15);
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.5);
+    --shadow-accent: 0 10px 24px rgba(66, 85, 255, 0.3);
+  }
+}
+
+/* Thème sombre : choix manuel */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0f13;
+  --surface: #15181e;
+  --surface-2: #1d2027;
+  --surface-hover: #1b1e25;
+  --border: #2a2f38;
+  --border-strong: #3a404b;
+  --text: #f3f4f6;
+  --text-2: #b9bfca;
+  --text-3: #949cab;
+  --accent-text: #9aa5ff;
+  --accent-soft: rgba(66, 85, 255, 0.16);
+  --accent-ring: rgba(122, 135, 255, 0.5);
+  --success: #5cd3a5;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --warning: #f8c76b;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --warning-border: rgba(245, 158, 11, 0.4);
+  --danger: #ff8a80;
+  --danger-soft: rgba(240, 68, 56, 0.15);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.5);
+  --shadow-accent: 0 10px 24px rgba(66, 85, 255, 0.3);
+}

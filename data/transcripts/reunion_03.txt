@@ -1,0 +1,41 @@
+Nathalie : Bonjour à tous, nous ouvrons ce point sécurité et conformité des systèmes.
+Laurent : Bonjour Nathalie, prêt à passer en revue les exigences réglementaires.
+David : Bonjour, nous avons reçu les conclusions du dernier audit interne.
+Nathalie : Premier point à l'ordre du jour : le renforcement de l'accès aux postes de travail.
+David : L'audit recommande vivement d'imposer l'authentification à deux facteurs pour l'ensemble des équipes.
+Laurent : Cela va nécessiter une communication préalable, mais c'est indispensable pour notre niveau de risque.
+Nathalie : Y a-t-il des contraintes techniques particulières identifiées par l'équipe système ?
+David : Non, la solution est déjà paramétrée, il ne reste qu'à activer la politique globale.
+Nathalie : C'est acté, nous rendons la double authentification obligatoire pour tous les collaborateurs.
+Laurent : Très bonne chose de faite, cela réduira grandement notre surface d'attaque.
+Nathalie : Deuxième point : la mise à jour de nos documents de conformité RGPD.
+Laurent : Notre registre des traitements n'a pas été révisé depuis plus de dix mois.
+Nathalie : Laurent, peux-tu t'engager à le finaliser rapidement ?
+Laurent : Je m'occupe de mettre à jour le registre des traitements pour le 18 décembre 2026.
+Nathalie : Parfait Laurent. Troisième point : le guide de sensibilisation des collaborateurs.
+David : C'est indispensable pour accompagner le déploiement du double facteur.
+Nathalie : Tout à fait. Il faudra que quelqu'un prenne en charge la rédaction du guide des bonnes pratiques pour le 22 décembre 2026.
+Laurent : Je ne pourrai pas m'en charger avec le registre, mon planning est saturé.
+David : De mon côté, je suis complètement mobilisé sur l'astreinte réseau cette quinzaine.
+Nathalie : Nous n'avons donc personne pour le moment, nous attribuerons le responsable plus tard.
+David : Oui, nous verrons avec l'équipe formation dès qu'ils seront disponibles.
+Nathalie : Mais la date du 22 décembre reste impérative dans le calendrier.
+Laurent : C'est noté, le livrable reste fixé à cette date.
+Nathalie : Avons-nous d'autres sujets urgents à aborder ce matin ?
+David : Non, les deux chantiers prioritaires sont bien lancés.
+Laurent : Rien de plus de mon côté, tout est clair.
+Nathalie : Merci à vous deux pour votre réactivité.
+Laurent : Merci Nathalie, bonne fin de matinée.
+David : Merci, à bientôt.
+Nathalie : Bonne journée à tous.
+David : Au revoir.
+Laurent : Au revoir.
+Nathalie : Fin de séance.
+David : À plus tard.
+Laurent : À plus tard.
+Nathalie : Bon courage pour vos dossiers.
+David : Merci, toi aussi.
+Laurent : À bientôt.
+Nathalie : Salut.
+David : Salut.
+Laurent : Salut.

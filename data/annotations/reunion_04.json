@@ -1,0 +1,30 @@
+{
+  "resume": "Point d'équipe technique sur l'amélioration de la qualité de code et la refonte des processus d'intégration continue.",
+  "sujets": [
+    "Tests automatiques",
+    "Pipeline d'intégration continue",
+    "Documentation d'accueil"
+  ],
+  "decisions": [
+    {
+      "texte": "Obligation de réussite des tests avant toute fusion de pull request.",
+      "source": "Nous actons l'obligation de réussite des tests avant toute fusion de pull request."
+    }
+  ],
+  "taches": [
+    {
+      "description": "Mise à jour du script de build du pipeline CI.",
+      "responsable": "Sarah",
+      "echeance_texte": "5 décembre 2026",
+      "echeance_date": "2026-12-05",
+      "source": "Je livre la mise à jour du script de build d'ici le 5 décembre 2026."
+    },
+    {
+      "description": "Réécrire la documentation d'accueil pour les nouveaux développeurs.",
+      "responsable": "Romain",
+      "echeance_texte": null,
+      "echeance_date": null,
+      "source": "Je vais réécrire la documentation d'accueil pour les nouveaux arrivants sans fixer d'échéance pour le moment."
+    }
+  ]
+}

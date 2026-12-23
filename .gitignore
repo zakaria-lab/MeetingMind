@@ -1,0 +1,93 @@
+# Environnement et secrets
+.env
+*.db
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+venv/
+.venv/
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE et OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Évaluation et cache
+evaluation/cache/
+
+# Dossier sans rapport avec le projet (TP JMeter)
+tp_jmeter/
+
+# Fichiers générés par la compilation TypeScript incrémentale
+*.tsbuildinfo
+
+# Phase 3 : venv jetable de test de Whisper, audio et sorties de mesure
+.venv-whisper-test/
+*.wav
+*.mp3
+*.webm
+*.ogg
+*.m4a
+data/whisper/resultats/
+
+# Modèles Whisper téléchargés localement (lourds, non versionnés)
+models/
+
+# Phase 4 : audio des enregistrements en cours (supprimé après transcription)
+backend/storage/
+
+# Fichiers intermédiaires de compilation LaTeX du rapport
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/console.txt
+
+# Non publiés : consignes de l'assistant, rapport LaTeX, outillage local
+CLAUDE.md
+CLAUDE*.md
+report/
+.claude/

@@ -1,0 +1,25 @@
+{
+  "resume": "Session d'exploration sur les retours utilisateurs concernant le tunnel d'achat sur mobile, sans aucune décision prise faute de données consolidées.",
+  "sujets": [
+    "Retours utilisateurs mobiles",
+    "Abandon de panier",
+    "Collecte de données analytiques"
+  ],
+  "decisions": [],
+  "taches": [
+    {
+      "description": "Collecter les données analytiques sur l'usage mobile.",
+      "responsable": "Antoine",
+      "echeance_texte": "10 janvier 2027",
+      "echeance_date": "2027-01-10",
+      "source": "Je vais collecter les données analytiques sur l'usage mobile d'ici le 10 janvier 2027."
+    },
+    {
+      "description": "Préparer une synthèse des verbatims clients.",
+      "responsable": "Élodie",
+      "echeance_texte": "12 janvier 2027",
+      "echeance_date": "2027-01-12",
+      "source": "Je m'engage à préparer une synthèse des verbatims clients pour le 12 janvier 2027."
+    }
+  ]
+}

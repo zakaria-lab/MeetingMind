@@ -1,0 +1,42 @@
+Lucas : Bonjour Emma, bonjour Hugo. Nous nous réunissons ce matin pour organiser la communication commerciale.
+Emma : Bonjour Lucas, j'ai apporté les premières ébauches graphiques pour les bannières.
+Hugo : Bonjour à tous les deux, je suis connecté et prêt pour le bilan d'acquisition.
+Lucas : L'objectif de la réunion est d'arbitrer sur le calendrier de la campagne.
+Emma : Le marché est très réactif en ce moment, il ne faut pas tarder à diffuser nos messages.
+Hugo : Les tests de conversion préliminaires montrent un engagement fort sur les réseaux sociaux.
+Lucas : Sommes-nous tous d'accord pour démarrer les investissements média sans attendre ?
+Emma : Absolument, les maquettes sont quasi prêtes et le message est percutant.
+Hugo : De mon côté, les audiences sont bien segmentées et prêtes à être activées.
+Lucas : Nous décidons de lancer la campagne promotionnelle de rentrée.
+Emma : C'est parfait, cela va dynamiser les souscriptions sur notre plateforme.
+Lucas : Emma, combien de temps te faut-il pour ajuster les dernières déclinaisons des visuels ?
+Emma : Je vais finaliser les visuels publicitaires pour vendredi prochain.
+Lucas : C'est noté pour vendredi prochain. Hugo, quel est ton planning pour les annonces ?
+Hugo : Il me faut un peu de temps pour configurer les enchères et calibrer le budget.
+Lucas : Peux-tu nous donner un horizon de livraison ?
+Hugo : Je prends en charge le ciblage des annonces d'ici deux semaines.
+Lucas : Très bien, d'ici deux semaines nous aurons les premiers indicateurs.
+Emma : Est-ce qu'un point intermédiaire sera nécessaire pour coordonner le lancement ?
+Hugo : Ce serait judicieux de synchroniser nos tableaux de bord après la mise en ligne.
+Lucas : Tout à fait. Je m'occupe de transmettre le bilan prévisionnel avant la fin du mois.
+Emma : Super, cela rassurera la direction sur le suivi du budget.
+Hugo : Les objectifs de coût d'acquisition semblent tout à fait réalistes.
+Lucas : Merci à vous deux pour cette mise en route rapide.
+Emma : Merci Lucas, bonne journée et bon courage pour la suite.
+Hugo : Bonne journée à vous deux.
+Lucas : Au revoir tout le monde.
+Emma : À vendredi.
+Hugo : À bientôt.
+Lucas : À bientôt.
+Emma : Bon appétit.
+Hugo : Merci, toi aussi.
+Lucas : Salut.
+Emma : Salut.
+Hugo : Salut.
+Lucas : Séance levée.
+Emma : C'est tout bon.
+Hugo : Parfait.
+Lucas : À la prochaine.
+Emma : Au revoir.
+Hugo : Au revoir.
+Lucas : Fin du point.
