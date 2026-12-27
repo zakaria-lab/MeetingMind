@@ -136,3 +136,23 @@ Première analyse complète dans la CI : Quality Gate refusée (note de sécurit
   (développement, déjà publics dans ce fichier). Les retirer cassait la configuration locale des tests.
   Les vraies URL (Supabase) restent dans `.env` et dans l'App Service.
 - Action `SonarSource/sonarqube-scan-action` passée de v5 à v6 (v5 signalée non maintenue et vulnérable).
+
+### 2026-12-27 : n8n reste local, joint depuis Azure par un tunnel (option B)
+
+- **Décision (choix de l'utilisateur, option B)** : n8n n'est pas hébergé. Pour les démonstrations
+  avec l'API Azure, `scripts/demo-n8n-tunnel.ps1` ouvre un tunnel Cloudflare rapide (gratuit, sans
+  compte) vers le n8n local et écrit `N8N_WEBHOOK_URL` sur l'App Service ; il le retire à l'arrêt.
+- **Pourquoi** : respecte la règle « n8n en local », aucun coût, aucun nouvel hébergement, et le
+  parcours complet (validation → agenda → e-mail → retour de l'identifiant) fonctionne depuis Azure.
+- **Écartés** : héberger n8n sur Azure (mémoire du plan B1 partagée avec l'API, OAuth Google à
+  reconnecter, changement de règle) ; ngrok (compte requis, adresse changeante en gratuit).
+- **Sécurité** : le webhook n8n et les routes de retour restent protégés par `N8N_SHARED_SECRET`
+  (en-tête `X-MeetingMind-Secret`) ; seules la réunion (id, titre, date) et les tâches transitent,
+  jamais la transcription. Le tunnel n'existe que pendant la démonstration.
+
+### 2026-12-27 : second identifiant fédéré pour GitHub Actions
+
+La connexion OIDC du job de déploiement échouait (`AADSTS700213`) : GitHub présente désormais un sujet
+avec identifiants immuables (`repo:zakaria-lab@73137187/MeetingMind@1509080747:environment:production`).
+Ajout de l'identifiant fédéré `github-production-ids` avec ce sujet sur `id-github-meetingmind` ; l'ancien
+est conservé. La portée reste la même : ce dépôt, environnement `production` uniquement.

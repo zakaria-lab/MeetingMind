@@ -23,7 +23,7 @@ Il reprend la structure du TP de référence `iris-mlops/` : mêmes jobs, mêmes
 | Plan | `plan-meetingmind`, Linux, **B1** (partagé par les deux applications) |
 | API | `meetingmind-api-clkjv` → https://meetingmind-api-clkjv.azurewebsites.net (Python 3.12) |
 | Interface | `meetingmind-clkjv` → https://meetingmind-clkjv.azurewebsites.net (Node 24, `pm2 serve --spa`) : remplace Static Web Apps, absent des régions autorisées |
-| Connexion GitHub → Azure | identité managée `id-github-meetingmind`, identifiant fédéré `repo:zakaria-lab/MeetingMind:environment:production`, rôle Contributeur sur `rg-meetingmind` |
+| Connexion GitHub → Azure | identité managée `id-github-meetingmind`, identifiants fédérés `repo:zakaria-lab/MeetingMind:environment:production` et `repo:zakaria-lab@73137187/MeetingMind@1509080747:environment:production` (nouveau format de sujet envoyé par GitHub, avec les identifiants immuables du compte et du dépôt ; sans lui, erreur `AADSTS700213`), rôle Contributeur sur `rg-meetingmind` |
 | Champion | prompt **v3** (F1 moyen 0,972 contre 0,957 pour v4), seuil 0,90 ; transcripteur `large-v3-turbo` (local) |
 | Whisper sur Azure | simulé (`TRANSCRIBER=mock`) : l'audio ne quitte pas la machine |
 | SonarQube | SonarQube Cloud (`sonar-project.properties`) |

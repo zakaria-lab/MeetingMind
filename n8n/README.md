@@ -16,8 +16,8 @@ Pour les démonstrations, **le backend tourne aussi en local**. Si n8n est arrê
 d'une réunion fonctionne quand même : le statut d'envoi passe à `echec`, et le bouton
 « Renvoyer vers n8n » (ou `POST /meetings/{id}/resend`) relance l'envoi.
 
-*Si un jour le backend est hébergé :* exposer n8n par un tunnel (Cloudflare Tunnel, ngrok) ou
-héberger n8n, puis mettre à jour `N8N_WEBHOOK_URL` et `MEETINGMIND_API_URL`. Rien n'est implémenté pour cela.
+*Avec l'API hébergée sur Azure :* n8n reste local et un tunnel Cloudflare le rend joignable le
+temps d'une démonstration (voir « Démonstration avec l'API Azure » plus bas).
 
 ## Ce qui circule
 
@@ -113,3 +113,37 @@ Utiliser des adresses Gmail `+alias` (ex. `vous+bob@gmail.com`) pour les contact
    en retard : un seul e-mail récapitulatif arrive ; sans tâche concernée, aucune exécution n'envoie d'e-mail.
 
 Remarque : chaque envoi (validation ou renvoi) renvoie aussi l'e-mail au responsable. L'agenda, lui, n'a pas de doublon.
+
+## Démonstration avec l'API Azure (tunnel Cloudflare)
+
+L'API tourne sur Azure (`https://meetingmind-api-clkjv.azurewebsites.net`), n8n sur cette machine.
+Le script `scripts/demo-n8n-tunnel.ps1` relie les deux pour la durée de la démonstration :
+
+1. il lance n8n avec `MEETINGMIND_API_URL` = l'API Azure (retour des identifiants d'événements) ;
+2. il ouvre un tunnel Cloudflare rapide (`https://<aléatoire>.trycloudflare.com`, sans compte)
+   vers `http://localhost:5678` ;
+3. il écrit `N8N_WEBHOOK_URL` sur l'App Service (l'API redémarre, environ 1 minute) ;
+4. à l'arrêt (Ctrl+C), il retire `N8N_WEBHOOK_URL` : l'API revient à l'intégration désactivée.
+
+### Une seule fois
+
+- Installer le client du tunnel : `winget install -e --id Cloudflare.cloudflared`.
+- Ajouter **`N8N_SHARED_SECRET`** sur l'App Service (portail Azure → `meetingmind-api-clkjv` →
+  *Variables d'environnement*), avec **la même valeur** que le credential n8n `MeetingMind - Secret`
+  (celle de votre `.env` local). Le script refuse de démarrer sans elle.
+- `az login` (Azure CLI) sur le compte Azure for Students.
+
+### Avant chaque démonstration
+
+1. Arrêter tout n8n déjà lancé (le script le relance avec les bonnes variables).
+2. Lancer `.\scripts\demo-n8n-tunnel.ps1` et attendre « Prêt ».
+3. Dans n8n (http://localhost:5678) : reconnecter les credentials Google si l'autorisation a
+   expiré (mode Test, environ 7 jours) et vérifier que le workflow « Nouvelles tâches » est **actif**.
+4. Attendre environ 1 minute (redémarrage de l'API), puis valider une réunion sur
+   `https://meetingmind-clkjv.azurewebsites.net` : événements créés, e-mails envoyés, identifiants
+   enregistrés (colonne `calendar_event_id`), et une re-validation met à jour sans doublon.
+
+Limites : l'adresse du tunnel change à chaque lancement (le script met Azure à jour) ; le PC et
+n8n doivent rester allumés pendant la démonstration ; le workflow de rappels quotidiens ne tourne
+que lorsque n8n est lancé. Si le tunnel tombe, la validation fonctionne toujours (statut `echec`,
+bouton « Renvoyer vers n8n »).
