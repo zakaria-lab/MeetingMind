@@ -37,6 +37,20 @@ from champion_rules import (  # noqa: E402 (après l'ajout du dossier au chemin)
 logger = logging.getLogger("champion")
 
 RACINE = Path(__file__).resolve().parent.parent
+
+
+def chemin_dans_le_depot(valeur: "str | Path") -> Path:
+    """Résout un chemin reçu en argument et refuse ce qui sort du dépôt.
+
+    Protection contre la traversée de chemin (``../``) : les scripts ne lisent et
+    n'écrivent que dans le dépôt.
+    """
+    chemin = (Path.cwd() / valeur).resolve()
+    if not chemin.is_relative_to(RACINE):
+        raise SystemExit(f"Chemin refusé, hors du dépôt : {valeur}")
+    return chemin
+
+
 PROMPTS = RACINE / "backend" / "app" / "prompts"
 MODELE_EXTRACTEUR = "meetingmind-extracteur"
 MODELE_TRANSCRIPTEUR = "meetingmind-transcripteur"
@@ -152,7 +166,8 @@ def main() -> int:
     parser.add_argument("--memoire-max-mo", type=int, default=3000)
     parser.add_argument("--metriques-extraction", default=str(RACINE / "evaluation" / "metrics"))
     parser.add_argument(
-        "--metriques-transcription", default=str(RACINE / "mlops" / "metrics" / "transcripteur.json")
+        "--metriques-transcription",
+        default=str(RACINE / "mlops" / "metrics" / "transcripteur.json"),
     )
     parser.add_argument("--tracking-uri", default="sqlite:///mlflow.db")
     parser.add_argument("--sortie", default="champion.json")
@@ -162,17 +177,19 @@ def main() -> int:
     try:
         champion = {
             "transcripteur": transcripteurs(
-                Path(args.metriques_transcription),
+                chemin_dans_le_depot(args.metriques_transcription),
                 args.facteur_temps_reel_max,
                 args.memoire_max_mo,
             ),
-            "extracteur": extracteurs(Path(args.metriques_extraction), args.seuil_f1),
+            "extracteur": extracteurs(
+                chemin_dans_le_depot(args.metriques_extraction), args.seuil_f1
+            ),
         }
     except ValidationGateError as exc:
         logger.error("Porte de validation non franchie : %s", exc)
         return 1
 
-    Path(args.sortie).write_text(
+    chemin_dans_le_depot(args.sortie).write_text(
         json.dumps(champion, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     logger.info("Champion écrit dans %s", args.sortie)

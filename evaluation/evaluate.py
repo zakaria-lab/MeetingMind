@@ -22,6 +22,18 @@ from typing import Any, Dict, List, Optional, Tuple
 CURRENT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = CURRENT_DIR.parent
 BACKEND_DIR = PROJECT_ROOT / "backend"
+
+
+def chemin_dans_le_depot(valeur: "str | Path") -> Path:
+    """Résout un chemin reçu en argument et refuse ce qui sort du dépôt.
+
+    Protection contre la traversée de chemin (``../``) : les scripts ne lisent et
+    n'écrivent que dans le dépôt.
+    """
+    chemin = (Path.cwd() / valeur).resolve()
+    if not chemin.is_relative_to(PROJECT_ROOT):
+        raise SystemExit(f"Chemin refusé, hors du dépôt : {valeur}")
+    return chemin
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
@@ -667,7 +679,7 @@ def main() -> None:
     args = parser.parse_args()
 
     subset = [s.strip() for s in args.only.split(",")] if args.only else None
-    cache_path = Path(args.cache_dir) if args.cache_dir else None
+    cache_path = chemin_dans_le_depot(args.cache_dir) if args.cache_dir else None
     pause = 0.0 if args.no_pause else 5.0
 
     run_evaluation(
@@ -677,7 +689,7 @@ def main() -> None:
         only_subset=subset,
         cache_dir_path=cache_path,
         pause_seconds=pause,
-        json_out_path=Path(args.json_out) if args.json_out else None,
+        json_out_path=chemin_dans_le_depot(args.json_out) if args.json_out else None,
     )
 
 

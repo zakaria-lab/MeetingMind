@@ -14,6 +14,21 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+RACINE = Path(__file__).resolve().parent.parent
+
+
+def chemin_dans_le_depot(valeur: "str | Path") -> Path:
+    """Résout un chemin reçu en argument et refuse ce qui sort du dépôt.
+
+    Protection contre la traversée de chemin (``../``) : les scripts ne lisent et
+    n'écrivent que dans le dépôt.
+    """
+    chemin = (Path.cwd() / valeur).resolve()
+    if not chemin.is_relative_to(RACINE):
+        raise SystemExit(f"Chemin refusé, hors du dépôt : {valeur}")
+    return chemin
+
+
 TAUX_ERREUR_MAX = 0.01
 SEUILS_P95_MS = {
     "GET /health": 200,
@@ -67,4 +82,4 @@ def main(chemin: Path) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1] if len(sys.argv) > 1 else "results.jtl")))
+    sys.exit(main(chemin_dans_le_depot(sys.argv[1] if len(sys.argv) > 1 else "results.jtl")))

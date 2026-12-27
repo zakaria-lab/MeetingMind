@@ -68,16 +68,40 @@ class TokenVerifier:
         self.key_source = key_source
         self.legacy_secret = legacy_secret or None
 
-    def _signing_key(self, token: str, algorithm: str) -> Any:
-        """Choisit la clé de vérification selon l'algorithme annoncé par le jeton."""
-        if algorithm in ASYMMETRIC_ALGORITHMS and self.key_source is not None:
+    def _decode(self, token: str) -> dict[str, Any]:
+        """Vérifie la signature et les revendications, puis retourne ces dernières.
+
+        L'algorithme n'est jamais lu dans l'en-tête du jeton (non vérifié) : il est
+        imposé par la clé de confiance. Clé JWKS trouvée (``kid``) : ES256 ou RS256
+        seulement. Aucune clé JWKS (jeton historique sans ``kid``) : HS256 avec le
+        secret historique, s'il est configuré.
+        """
+        options = {"require": ["exp", "iss", "aud", "sub"]}
+        if self.key_source is not None:
             try:
-                return self.key_source.get_signing_key_from_jwt(token).key
+                key = self.key_source.get_signing_key_from_jwt(token).key
             except jwt.PyJWKClientError as exc:
-                raise AuthError("clé de signature introuvable") from exc
-        if algorithm == LEGACY_ALGORITHM and self.legacy_secret:
-            return self.legacy_secret
-        raise AuthError(f"algorithme non accepté : {algorithm}")
+                if self.legacy_secret is None:
+                    raise AuthError("clé de signature introuvable") from exc
+            else:
+                return jwt.decode(
+                    token,
+                    key,
+                    algorithms=list(ASYMMETRIC_ALGORITHMS),
+                    audience=AUDIENCE,
+                    issuer=self.issuer,
+                    options=options,
+                )
+        if self.legacy_secret is None:
+            raise AuthError("aucune clé de vérification configurée")
+        return jwt.decode(
+            token,
+            self.legacy_secret,
+            algorithms=[LEGACY_ALGORITHM],
+            audience=AUDIENCE,
+            issuer=self.issuer,
+            options=options,
+        )
 
     def verify(self, token: str) -> uuid.UUID:
         """Vérifie le jeton et retourne l'identifiant (``sub``) de l'utilisateur.
@@ -86,16 +110,7 @@ class TokenVerifier:
             AuthError: Si le jeton est invalide pour quelque raison que ce soit.
         """
         try:
-            algorithm = jwt.get_unverified_header(token).get("alg", "")
-            key = self._signing_key(token, algorithm)
-            claims = jwt.decode(
-                token,
-                key,
-                algorithms=[algorithm],
-                audience=AUDIENCE,
-                issuer=self.issuer,
-                options={"require": ["exp", "iss", "aud", "sub"]},
-            )
+            claims = self._decode(token)
         except jwt.PyJWTError as exc:
             raise AuthError(str(exc)) from exc
 

@@ -120,3 +120,19 @@ Format : date, décision, raison. Sert de base au rapport.
 | 2026-12-27 | Régions : l'abonnement étudiant n'autorise que belgiumcentral, denmarkeast, canadacentral, spaincentral, austriaeast. Ressources en **Espagne Centre** (`rg-meetingmind`). Static Web Apps n'y étant pas proposé, l'interface est une **2e application du même plan B1** (Node, `pm2 serve --spa`), sans coût supplémentaire. | Stratégie Azure « Allowed resource deployment regions » ; région la plus proche du Maroc. |
 | 2026-12-27 | Connexion GitHub → Azure par **identité managée affectée par l'utilisateur** (`id-github-meetingmind`) avec identifiant fédéré limité à `repo:zakaria-lab/MeetingMind:environment:production`, rôle Contributeur sur le seul groupe de ressources. | Équivalent OIDC sans inscription d'application (souvent interdite aux comptes d'école) ; aucun secret Azure dans GitHub. |
 | 2026-12-27 | Whisper **simulé** sur Azure (`TRANSCRIBER=mock`) : l'audio ne quitte jamais la machine ; l'enregistrement réel se démontre en local. | Choix de l'utilisateur ; confidentialité (audio local) et offre B1. |
+
+### 2026-12-27 : corrections exigées par la Quality Gate SonarQube Cloud
+
+Première analyse complète dans la CI : Quality Gate refusée (note de sécurité E, 8 vulnérabilités).
+- **JWT (python:S5659, `backend/app/auth.py`)** : l'algorithme n'est plus lu dans l'en-tête non vérifié
+  du jeton. Il est imposé par la clé de confiance : clé JWKS trouvée → ES256/RS256 uniquement ; aucune
+  clé JWKS (jeton historique sans `kid`) → HS256 avec le secret historique, seulement s'il est configuré.
+  Protège contre la confusion d'algorithme. Les tests d'authentification existants passent sans changement.
+- **Traversée de chemin (pythonsecurity:S8707)** dans `evaluation/evaluate.py`, `mlops/select_champion.py`,
+  `performance/check_results.py` : les chemins reçus en argument sont résolus et refusés s'ils sortent du
+  dépôt (`chemin_dans_le_depot`).
+- **URL avec mot de passe (secrets:S6698, `backend/app/config.py`)** : exception déclarée dans
+  `sonar-project.properties`. Il s'agit des identifiants du Postgres local de `docker-compose.yml`
+  (développement, déjà publics dans ce fichier). Les retirer cassait la configuration locale des tests.
+  Les vraies URL (Supabase) restent dans `.env` et dans l'App Service.
+- Action `SonarSource/sonarqube-scan-action` passée de v5 à v6 (v5 signalée non maintenue et vulnérable).
