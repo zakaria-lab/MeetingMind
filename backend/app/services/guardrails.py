@@ -1,10 +1,10 @@
 """Module de garde-fous anti-invention vérifiant les citations et responsables."""
 
-from difflib import SequenceMatcher
 import logging
-import re
+from difflib import SequenceMatcher
 from typing import List, Optional, Tuple
 
+from app.metrics import record_guarded_result
 from app.schemas import (
     ExtractionResult,
     GuardedDecision,
@@ -107,9 +107,7 @@ def verify_responsible_presence(
     norm_speakers = [s.strip().lower() for s in speakers]
 
     # Vérification d'appartenance aux locuteurs (exacte ou inclusion)
-    is_speaker = any(
-        norm_resp == s or norm_resp in s or s in norm_resp for s in norm_speakers
-    )
+    is_speaker = any(norm_resp == s or norm_resp in s or s in norm_resp for s in norm_speakers)
 
     # Vérification d'apparition dans le corps de la transcription
     in_transcript = norm_resp in norm_transcript
@@ -209,7 +207,7 @@ def apply_guardrails(
             )
         )
 
-    return GuardedResult(
+    guarded = GuardedResult(
         resume=result.resume,
         sujets=result.sujets,
         decisions=guarded_decisions,
@@ -217,3 +215,5 @@ def apply_guardrails(
         points_discutes=guarded_points,
         points_ouverts=guarded_open,
     )
+    record_guarded_result(guarded)
+    return guarded

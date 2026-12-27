@@ -16,3 +16,6 @@ faster-whisper==1.2.1
 # Épinglage obligatoire : faster-whisper 1.2.1 appelle av.open(metadata_errors=...),
 # argument supprimé dans PyAV 17 (voir docs/whisper-faisabilite.md).
 av>=16,<17
+# Supervision : exposition des métriques au format Prometheus sur /metrics.
+prometheus-client
+prometheus-fastapi-instrumentator

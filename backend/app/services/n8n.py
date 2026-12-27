@@ -14,16 +14,17 @@ tâche (route protégée par le même secret), ce qui évite les doublons lors d
 nouvel envoi.
 """
 
-from datetime import datetime, timezone
 import hmac
 import logging
+from datetime import datetime, timezone
 from typing import Callable, Optional
 
-from fastapi import Header, HTTPException, status
 import httpx
+from fastapi import Header, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.metrics import ENVOIS_N8N
 from app.models import Contact, Meeting
 from app.schemas import N8nMeeting, N8nPayload, N8nTask
 
@@ -156,9 +157,7 @@ def build_payload(db: Session, meeting: Meeting) -> N8nPayload:
         for task in sorted(meeting.tasks, key=lambda t: t.id)
     ]
     return N8nPayload(
-        reunion=N8nMeeting(
-            id=meeting.id, titre=meeting.titre, date_reunion=meeting.date_reunion
-        ),
+        reunion=N8nMeeting(id=meeting.id, titre=meeting.titre, date_reunion=meeting.date_reunion),
         taches=tasks,
     )
 
@@ -179,6 +178,7 @@ def send_meeting(db: Session, meeting: Meeting, notifier: N8nNotifier) -> Meetin
         logger.info("Réunion #%s envoyée à n8n.", meeting.id)
 
     meeting.envoi_n8n_statut = "echec" if error else "envoye"
+    ENVOIS_N8N.labels(statut=meeting.envoi_n8n_statut).inc()
     meeting.envoi_n8n_erreur = error
     meeting.envoi_n8n_date = datetime.now(timezone.utc)
     db.commit()

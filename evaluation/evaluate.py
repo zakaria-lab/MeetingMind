@@ -339,6 +339,52 @@ def is_rate_limit_error(exc: Exception) -> bool:
     return "429" in msg or "resource_exhausted" in msg or "rate limit" in msg or "quota" in msg
 
 
+def compute_global_metrics(
+    model_name: str,
+    prompt_version: str,
+    results: List[TranscriptEvaluationResult],
+    n_target: int,
+    stopped_early_due_to_quota: bool,
+) -> dict[str, Any]:
+    """Métriques globales chiffrées (micro-moyennes), sans aucun texte extrait.
+
+    Ce dictionnaire est exporté en JSON (option ``--json-out``) pour la sélection
+    du champion dans MLflow : il ne contient que des nombres, jamais de réponse du LLM.
+    """
+    dec = compute_prf1(
+        sum(r.decisions_tp for r in results),
+        sum(r.decisions_fp for r in results),
+        sum(r.decisions_fn for r in results),
+    )
+    tsk_tp = sum(r.tasks_tp for r in results)
+    tsk = compute_prf1(
+        tsk_tp, sum(r.tasks_fp for r in results), sum(r.tasks_fn for r in results)
+    )
+    tot_items = sum(r.total_extracted for r in results)
+    tot_hallu = sum(r.hallucinated_count for r in results)
+    return {
+        "model": model_name,
+        "prompt_version": prompt_version,
+        "n_reunions": len(results),
+        "n_reunions_prevues": n_target,
+        "complet": (not stopped_early_due_to_quota) and len(results) == n_target,
+        "decisions": {"precision": dec[0], "rappel": dec[1], "f1": dec[2]},
+        "taches": {
+            "precision": tsk[0],
+            "rappel": tsk[1],
+            "f1": tsk[2],
+            "exactitude_responsable": (
+                sum(r.correct_responsables for r in results) / tsk_tp if tsk_tp else 1.0
+            ),
+            "exactitude_echeance": (
+                sum(r.correct_deadlines for r in results) / tsk_tp if tsk_tp else 1.0
+            ),
+        },
+        "hallucinations_avant_garde_fous": tot_hallu / tot_items if tot_items else 0.0,
+        "elements_extraits": tot_items,
+    }
+
+
 def format_results_markdown(
     model_name: str,
     prompt_version: str,
@@ -432,6 +478,7 @@ def run_evaluation(
     results_file_path: Optional[Path] = None,
     pause_seconds: float = 5.0,
     llm_client: Optional[LLMClient] = None,
+    json_out_path: Optional[Path] = None,
 ) -> Tuple[List[TranscriptEvaluationResult], bool]:
     """Exécute l'évaluation globale sur le jeu de données avec cache et gestion des quotas."""
     model = model_name or settings.LLM_MODEL
@@ -558,6 +605,16 @@ def run_evaluation(
         with open(results_file, "a", encoding="utf-8") as f:
             f.write(report_markdown)
 
+        if json_out_path is not None:
+            metrics = compute_global_metrics(
+                model, prompt_version, eval_results, len(target_files), stopped_on_quota
+            )
+            json_out_path.parent.mkdir(parents=True, exist_ok=True)
+            json_out_path.write_text(
+                json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            print(f"✅ Métriques chiffrées exportées dans {json_out_path}")
+
         print(f"\n✅ Rapport d'évaluation enregistré dans {results_file}")
 
     return eval_results, stopped_on_quota
@@ -597,6 +654,11 @@ def main() -> None:
         help="Chemin personnalisé vers le dossier de cache",
     )
     parser.add_argument(
+        "--json-out",
+        default=None,
+        help="Fichier JSON des métriques globales (pour MLflow), ex. evaluation/metrics/v3.json",
+    )
+    parser.add_argument(
         "--no-pause",
         action="store_true",
         help="Désactive la temporisation de 5 secondes entre appels réels",
@@ -615,6 +677,7 @@ def main() -> None:
         only_subset=subset,
         cache_dir_path=cache_path,
         pause_seconds=pause,
+        json_out_path=Path(args.json_out) if args.json_out else None,
     )
 
 

@@ -1,0 +1,3 @@
+# Sélection du champion (CI et local) : suivi des expériences et registre de modèles.
+mlflow>=3,<4
+pytest

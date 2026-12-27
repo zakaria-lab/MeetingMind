@@ -1,30 +1,29 @@
 """Tests unitaires et d'intégration du module d'évaluation reproductible."""
 
-from datetime import date
 import json
+
+# Import des fonctions du module evaluation/evaluate.py
+import sys
 from pathlib import Path
+
 import pytest
 
 from app.schemas import ExtractedDecision, ExtractedTask, ExtractionResult
 from app.services.llm_client import MockLLMClient
 
-# Import des fonctions du module evaluation/evaluate.py
-import sys
 EVAL_DIR = Path(__file__).resolve().parent.parent.parent / "evaluation"
 if str(EVAL_DIR) not in sys.path:
     sys.path.insert(0, str(EVAL_DIR))
 
-from evaluate import (
+from evaluate import (  # noqa: E402 (après l'ajout de evaluation/ au chemin)
     compute_cache_key,
     compute_prf1,
     detect_hallucinations,
-    evaluate_single_transcript,
     get_cached_result,
     match_items,
     run_evaluation,
     save_cached_result,
 )
-
 
 # ==============================================================================
 # 1. Tests d'appariement et calcul de métriques (P / R / F1)
@@ -137,9 +136,7 @@ def test_cache_save_and_retrieve(tmp_path: Path) -> None:
     sample_result = ExtractionResult(
         resume="Résumé test",
         sujets=["Sujet test"],
-        decisions=[
-            ExtractedDecision(texte="Décision test", source="Alice : Bonjour.")
-        ],
+        decisions=[ExtractedDecision(texte="Décision test", source="Alice : Bonjour.")],
         taches=[],
     )
 
@@ -265,3 +262,40 @@ def test_evaluation_clean_stop_on_429_rate_limit(tmp_path: Path) -> None:
     content = results_file.read_text(encoding="utf-8")
     assert "Interruption sur quota atteint (429)" in content
     assert "reunion_02" in content
+
+
+def test_evaluation_exports_numeric_metrics_only(tmp_path: Path) -> None:
+    """L'export --json-out ne contient que des métriques chiffrées, jamais de texte extrait."""
+    json_out = tmp_path / "metrics" / "mock__v3.json"
+    secret = "Texte extrait qui ne doit jamais sortir dans le fichier de métriques."
+    mock_response = json.dumps(
+        {
+            "resume": secret,
+            "sujets": [secret],
+            "decisions": [{"texte": secret, "source": secret}],
+            "taches": [],
+        }
+    )
+
+    run_evaluation(
+        model_name="mock-model",
+        prompt_version="v3",
+        only_subset=["reunion_01"],
+        cache_dir_path=tmp_path / "cache",
+        results_file_path=tmp_path / "results.md",
+        pause_seconds=0.0,
+        llm_client=MockLLMClient(responses=[mock_response]),
+        json_out_path=json_out,
+    )
+
+    contenu = json_out.read_text(encoding="utf-8")
+    metrics = json.loads(contenu)
+    assert secret not in contenu
+    assert metrics["model"] == "mock-model"
+    assert metrics["prompt_version"] == "v3"
+    assert metrics["n_reunions"] == 1
+    assert metrics["complet"] is True
+    assert set(metrics["decisions"]) == {"precision", "rappel", "f1"}
+    assert 0.0 <= metrics["taches"]["f1"] <= 1.0
+    # La décision inventée est comptée comme hallucination avant garde-fous.
+    assert metrics["hallucinations_avant_garde_fous"] > 0

@@ -1,10 +1,13 @@
 """Couche d'abstraction et interfaces pour les clients LLM."""
 
-from abc import ABC, abstractmethod
+import json
 import logging
-from typing import Any, Callable, List, Optional, Union
+import time
+from abc import ABC, abstractmethod
+from typing import Callable, List, Optional, Union
 
 from app.config import settings
+from app.metrics import APPELS_LLM, DUREE_LLM
 
 logger = logging.getLogger(__name__)
 
@@ -67,11 +70,19 @@ class GeminiLLMClient(LLMClient):
             system_instruction=system,
             temperature=self.temperature,
         )
-        response = self.client.models.generate_content(
-            model=self.model_name,
-            contents=user,
-            config=config,
-        )
+        debut = time.perf_counter()
+        try:
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=user,
+                config=config,
+            )
+        except Exception:
+            APPELS_LLM.labels(resultat="erreur").inc()
+            raise
+        finally:
+            DUREE_LLM.observe(time.perf_counter() - debut)
+        APPELS_LLM.labels(resultat="succes").inc()
         return response.text or ""
 
 
@@ -80,9 +91,7 @@ class MockLLMClient(LLMClient):
 
     def __init__(
         self,
-        responses: Optional[
-            Union[str, List[str], Callable[[str, str], str]]
-        ] = None,
+        responses: Optional[Union[str, List[str], Callable[[str, str], str]]] = None,
     ) -> None:
         """Initialise le mock avec une ou plusieurs réponses prévues.
 
@@ -123,6 +132,21 @@ class MockLLMClient(LLMClient):
         return self._responses.pop(0)
 
 
+SIMULATED_SUMMARY = "Analyse simulée (LLM_PROVIDER=mock) : aucun appel au LLM."
+
+
+def simulated_response(system: str, user: str) -> str:
+    """Réponse du fournisseur « mock » : une extraction vide mais valide.
+
+    Règle d'or : rien n'est inventé. Aucune décision, tâche ni point n'est
+    produit ; seul le résumé signale clairement que l'analyse est simulée.
+    La seconde passe des transcriptions longues (résumé global) attend du texte.
+    """
+    if "texte du résumé" in system:
+        return SIMULATED_SUMMARY
+    return json.dumps({"resume": SIMULATED_SUMMARY, "sujets": [], "decisions": [], "taches": []})
+
+
 def get_llm_client() -> LLMClient:
     """Dépendance FastAPI : client LLM configuré par LLM_PROVIDER.
 
@@ -147,7 +171,9 @@ def create_llm_client(provider: Optional[str] = None) -> LLMClient:
     if chosen_provider == "gemini":
         return GeminiLLMClient()
     elif chosen_provider == "mock":
-        return MockLLMClient()
+        # Démonstration sans quota et tests de charge (JMeter) : réponses simulées
+        # sans aucun appel réseau.
+        return MockLLMClient(responses=simulated_response)
     else:
         raise ValueError(
             f"Fournisseur LLM inconnu : '{chosen_provider}'. Fournisseurs supportés : 'gemini', 'mock'."

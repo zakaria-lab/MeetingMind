@@ -1,0 +1,312 @@
+# Chaîne CI/CD de MeetingMind AI : qualité -> tests -> SonarQube -> champion
+# MLflow -> performance JMeter -> déploiement Azure App Service (API + interface)
+# -> tests de fumée.
+# Aucun job n'appelle Gemini ni ne télécharge de modèle Whisper.
+
+name: MeetingMind CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meetingmind-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "20"
+  DATABASE_URL: postgresql+psycopg://meetingmind:meetingmind@localhost:5432/meetingmind
+  TEST_DATABASE_URL: postgresql+psycopg://meetingmind:meetingmind@localhost:5432/meetingmind_test
+  PGPASSWORD: meetingmind
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+
+jobs:
+  # ================= 1. QUALITÉ DU CODE =================
+  quality:
+    name: Qualité (Ruff, Black)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff black
+      - name: Ruff
+        working-directory: backend
+        run: ruff check app tests
+      - name: Black
+        working-directory: backend
+        run: black --check app tests
+
+  # ================= 2. TESTS (PostgreSQL réel) =================
+  tests:
+    name: Tests backend (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: meetingmind
+          POSTGRES_PASSWORD: meetingmind
+          POSTGRES_DB: meetingmind
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U meetingmind"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Base de test et rôles Supabase simulés
+        run: psql -h localhost -U meetingmind -d meetingmind -v ON_ERROR_STOP=1 -f docker/postgres-init/01-init.sql
+      - name: Dépendances
+        run: pip install -r backend/requirements-dev.txt
+      - name: Pytest
+        working-directory: backend
+        run: python -m pytest -v --cov=app --cov-report=xml --junitxml=pytest-report.xml
+      - name: Rapports de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            backend/coverage.xml
+            backend/pytest-report.xml
+
+  # ================= 2 bis. INTERFACE =================
+  frontend:
+    name: Build de l'interface
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci
+      # Vérification seulement : le build de production (variables VITE_* de
+      # l'environnement « production ») est refait dans le job de déploiement.
+      - name: Build (TypeScript strict)
+        working-directory: frontend
+        run: npm run build
+
+  # ================= 3. SONARQUBE CLOUD =================
+  sonarqube:
+    name: SonarQube
+    needs: [quality, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-reports
+          path: backend
+      - name: Analyse et Quality Gate
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+
+  # ================= 4. CHAMPION (MLflow) =================
+  champion:
+    name: Sélection du champion (MLflow)
+    needs: sonarqube
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: mlops/requirements.txt
+      - run: pip install -r mlops/requirements.txt
+      - name: Tests des règles de sélection
+        run: python -m pytest -v mlops/tests
+      - name: Porte de validation et alias « champion »
+        run: python mlops/select_champion.py --seuil-f1 ${{ vars.SEUIL_F1 || '0.90' }} --sortie champion.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: champion
+          path: champion.json
+      - name: Rapports MLflow
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-reports
+          path: |
+            mlflow.db
+            mlruns/
+            mlartifacts/
+          if-no-files-found: ignore
+
+  # ================= 5. PERFORMANCE (JMeter) =================
+  performance:
+    name: Tests de charge (JMeter)
+    needs: champion
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: meetingmind
+          POSTGRES_PASSWORD: meetingmind
+          POSTGRES_DB: meetingmind
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U meetingmind"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      LLM_PROVIDER: mock
+      TRANSCRIBER: mock
+      AUTH_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: psql -h localhost -U meetingmind -d meetingmind -v ON_ERROR_STOP=1 -f docker/postgres-init/01-init.sql
+      - run: pip install -r backend/requirements.txt
+      - name: Migrations Alembic
+        working-directory: backend
+        run: python -m alembic upgrade head
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Installer JMeter 5.6.3
+        run: |
+          curl -fsSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz -o jmeter.tgz
+          tar -xzf jmeter.tgz
+      - name: Démarrer l'API
+        working-directory: backend
+        run: |
+          nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > ../api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/health && exit 0; sleep 1; done
+          cat ../api.log; exit 1
+      - name: JMeter
+        run: apache-jmeter-5.6.3/bin/jmeter -n -t performance/test.jmx -l results.jtl -e -o jmeter-report
+      - name: Seuils de performance
+        run: python performance/check_results.py results.jtl
+      - name: Rapports de performance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-reports
+          path: |
+            results.jtl
+            jmeter-report/
+            api.log
+          if-no-files-found: ignore
+      - name: Paquet de l'application
+        run: |
+          mkdir release
+          cp -r backend/app backend/alembic backend/alembic.ini backend/requirements.txt release/
+          find release -name "__pycache__" -type d -prune -exec rm -rf {} +
+      - uses: actions/upload-artifact@v4
+        with:
+          name: application
+          path: release/
+
+  # ================= 6. DÉPLOIEMENT AZURE =================
+  deploy:
+    name: Déploiement Azure
+    needs: [performance, frontend]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: application
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: champion
+
+      # Build de production de l'interface : les variables VITE_* sont intégrées
+      # au build et ne sont visibles que dans l'environnement « production ».
+      - uses: actions/checkout@v4
+        with:
+          path: source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: source/frontend/package-lock.json
+      - name: Build de production de l'interface
+        working-directory: source/frontend
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_AUTH_ENABLED: ${{ vars.VITE_AUTH_ENABLED }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          case "$VITE_SUPABASE_URL" in
+            https://*.supabase.co) ;;
+            *) echo "VITE_SUPABASE_URL invalide (attendu : https://<ref>.supabase.co)"; exit 1 ;;
+          esac
+          npm ci
+          npm run build
+          mv dist "$GITHUB_WORKSPACE/dist"
+
+      - name: Connexion Azure (OIDC, sans mot de passe)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Appliquer la configuration du champion
+        run: |
+          PROMPT=$(python3 -c "import json; print(json.load(open('champion.json'))['extracteur']['prompt_version'])")
+          echo "Version de prompt du champion : $PROMPT"
+          az webapp config appsettings set \
+            --name "${{ vars.AZURE_WEBAPP_NAME }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --settings EXTRACTION_PROMPT_VERSION="$PROMPT" --output none
+
+      - name: Déployer l'API (App Service)
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: release
+
+      # Static Web Apps n'est proposé dans aucune région autorisée par l'abonnement
+      # étudiant : l'interface est servie par une 2e application du même plan B1
+      # (pm2 serve --spa, sans coût supplémentaire).
+      - name: Déployer l'interface (App Service)
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_FRONTEND_NAME }}
+          package: dist
+
+      - name: Tests de fumée
+        env:
+          APP_URL: ${{ vars.AZURE_WEBAPP_URL }}
+        run: |
+          curl --fail --silent --retry 30 --retry-all-errors --retry-delay 20 "$APP_URL/health"
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 10 "${{ vars.AZURE_FRONTEND_URL }}/" | grep -q "<div id=\"root\">"
+          curl --fail --silent "$APP_URL/metrics" | grep -q "meetingmind_validations_total"
+          # Authentification active en production : sans jeton, les données sont refusées.
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" "$APP_URL/meetings")
+          echo "GET /meetings sans jeton : $CODE"
+          test "$CODE" = "401"

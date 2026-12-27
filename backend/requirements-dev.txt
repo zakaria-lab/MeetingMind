@@ -1,0 +1,7 @@
+# Outils de développement et de CI (non installés en production).
+-r requirements.txt
+# Couverture des tests (rapport coverage.xml lu par SonarQube).
+pytest-cov
+# Qualité du code : analyse (Ruff) et mise en forme (Black), vérifiées par la CI.
+ruff
+black

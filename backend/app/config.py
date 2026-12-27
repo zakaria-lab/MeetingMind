@@ -8,9 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 # URLs par défaut : le Postgres local lancé par docker-compose.yml.
-DEFAULT_DATABASE_URL = (
-    "postgresql+psycopg://meetingmind:meetingmind@localhost:55432/meetingmind"
-)
+DEFAULT_DATABASE_URL = "postgresql+psycopg://meetingmind:meetingmind@localhost:55432/meetingmind"
 DEFAULT_TEST_DATABASE_URL = (
     "postgresql+psycopg://meetingmind:meetingmind@localhost:55432/meetingmind_test"
 )
@@ -59,6 +57,15 @@ class Settings(BaseSettings):
     N8N_SHARED_SECRET: str = ""
     # Délai maximal d'un appel au webhook, en secondes.
     N8N_TIMEOUT_SECONDS: float = 10.0
+
+    # --- CORS ---
+    # Origines autorisées à appeler l'API, séparées par des virgules. En
+    # production, ajouter l'URL de l'interface (Azure Static Web Apps).
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    def cors_origins_list(self) -> list[str]:
+        """Origines CORS sous forme de liste (espaces et entrées vides ignorés)."""
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
 
     # --- Extraction ---
     # Version du prompt (backend/app/prompts/extraction_<version>.md). v3 reste la

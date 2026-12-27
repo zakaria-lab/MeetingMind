@@ -1,0 +1,21 @@
+{
+  "model": "gemini-2.5-flash",
+  "prompt_version": "v3",
+  "n_reunions": 8,
+  "n_reunions_prevues": 8,
+  "complet": true,
+  "decisions": {
+    "precision": 1.0,
+    "rappel": 1.0,
+    "f1": 1.0
+  },
+  "taches": {
+    "precision": 1.0,
+    "rappel": 0.8947368421052632,
+    "f1": 0.9444444444444444,
+    "exactitude_responsable": 1.0,
+    "exactitude_echeance": 0.8235294117647058
+  },
+  "hallucinations_avant_garde_fous": 0.0,
+  "elements_extraits": 25
+}

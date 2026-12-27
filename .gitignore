@@ -91,3 +91,22 @@ CLAUDE.md
 CLAUDE*.md
 report/
 .claude/
+
+# --- MLOps et CI/CD ---
+# Venv dédié à MLflow et artefacts de suivi (régénérés par la CI).
+mlops/.venv/
+mlflow.db
+mlruns/
+mlartifacts/
+champion.json
+# Rapports JMeter et paquet de déploiement.
+results.jtl
+jmeter-report/
+api.log
+release/
+# Rapports de tests (produits par la CI).
+backend/coverage.xml
+backend/pytest-report.xml
+.coverage
+# TP de référence du module (hors dépôt).
+iris-mlops/

@@ -11,17 +11,19 @@ il est transcrit localement et supprimé dès la fin de la transcription
 (sauf ``RECORDING_KEEP_AUDIO=true``). Seul le texte relu part vers le LLM.
 """
 
-from dataclasses import dataclass
 import logging
-from pathlib import Path
 import re
 import shutil
-from typing import Callable, Optional
+import time
 import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable, Optional
 
 from sqlalchemy.orm import Session
 
 from app.config import resolve_project_path, settings
+from app.metrics import DUREE_TRANSCRIPTION, TRANSCRIPTIONS
 from app.models import Recording, TranscriptSegment
 from app.schemas import RecordingCreate, SegmentUpdate
 from app.services import meeting_service
@@ -73,7 +75,9 @@ def _looks_like(mime: str, data: bytes) -> bool:
     if mime == "audio/mp4":
         return data[4:8] == b"ftyp"
     if mime == "audio/mpeg":
-        return data.startswith(b"ID3") or (len(data) > 1 and data[0] == 0xFF and data[1] & 0xE0 == 0xE0)
+        return data.startswith(b"ID3") or (
+            len(data) > 1 and data[0] == 0xFF and data[1] & 0xE0 == 0xE0
+        )
     return False
 
 
@@ -113,7 +117,9 @@ class RecordingStorage:
 
 def get_recording_storage() -> RecordingStorage:
     """Dépendance FastAPI : stockage configuré (remplacé par un dossier temporaire en test)."""
-    return RecordingStorage(resolve_project_path(settings.RECORDINGS_DIR), settings.RECORDING_KEEP_AUDIO)
+    return RecordingStorage(
+        resolve_project_path(settings.RECORDINGS_DIR), settings.RECORDING_KEEP_AUDIO
+    )
 
 
 # --------------------------------------------------------------------------
@@ -121,7 +127,9 @@ def get_recording_storage() -> RecordingStorage:
 # --------------------------------------------------------------------------
 
 
-def create_recording(db: Session, data: RecordingCreate, owner_id: Optional[uuid.UUID]) -> Recording:
+def create_recording(
+    db: Session, data: RecordingCreate, owner_id: Optional[uuid.UUID]
+) -> Recording:
     """Ouvre une session d'enregistrement (consentement déjà vérifié par le schéma)."""
     mime = base_mime_type(data.mime_type)
     if mime not in ALLOWED_MIME_TYPES:
@@ -143,7 +151,9 @@ def create_recording(db: Session, data: RecordingCreate, owner_id: Optional[uuid
     return recording
 
 
-def get_recording(db: Session, recording_id: int, owner_id: Optional[uuid.UUID]) -> Optional[Recording]:
+def get_recording(
+    db: Session, recording_id: int, owner_id: Optional[uuid.UUID]
+) -> Optional[Recording]:
     """Enregistrement du propriétaire (None si absent ou appartenant à un autre)."""
     query = db.query(Recording).filter(Recording.id == recording_id)
     if owner_id is not None:
@@ -195,7 +205,9 @@ def save_chunk(
             f"Type du morceau ({sent_type}) différent de celui de l'enregistrement ({recording.mime_type})."
         )
     if index == 0 and not _looks_like(recording.mime_type, data):
-        raise RecordingInputError(f"Le contenu ne correspond pas à un fichier {recording.mime_type}.")
+        raise RecordingInputError(
+            f"Le contenu ne correspond pas à un fichier {recording.mime_type}."
+        )
 
     path = storage.chunk_path(recording.id, index)
     previous = path.stat().st_size if path.is_file() else 0
@@ -244,7 +256,9 @@ def prepare_retry(db: Session, storage: RecordingStorage, recording: Recording) 
     if recording.segments:
         raise RecordingStateError("La transcription existe déjà : passez à la relecture.")
     if not storage.has_audio(recording):
-        raise RecordingStateError("L'audio n'est plus disponible : impossible de relancer la transcription.")
+        raise RecordingStateError(
+            "L'audio n'est plus disponible : impossible de relancer la transcription."
+        )
     recording.statut = "en_attente"
     recording.message_erreur = None
     db.commit()
@@ -293,14 +307,19 @@ def run_transcription(
         db.commit()
         try:
             audio = _assemble_audio(storage, recording)
+            debut = time.perf_counter()
             segments = transcriber.transcribe(audio)
+            DUREE_TRANSCRIPTION.observe(time.perf_counter() - debut)
             if not segments:
                 raise TranscriptionError("Aucune parole détectée dans l'enregistrement.")
         except Exception as exc:  # toute erreur est enregistrée, l'audio est conservé pour relancer
-            logger.warning("Échec de la transcription de l'enregistrement %s : %s", recording_id, exc)
+            logger.warning(
+                "Échec de la transcription de l'enregistrement %s : %s", recording_id, exc
+            )
             recording.statut = "erreur"
             recording.message_erreur = _short(str(exc) or exc.__class__.__name__)
             db.commit()
+            TRANSCRIPTIONS.labels(resultat="erreur").inc()
             return
 
         for ordre, segment in enumerate(segments):
@@ -322,6 +341,7 @@ def run_transcription(
         recording.statut = "relecture"
         recording.message_erreur = None
         db.commit()
+        TRANSCRIPTIONS.labels(resultat="succes").inc()
         logger.info("Enregistrement %s transcrit : %d segments", recording_id, len(segments))
     finally:
         db.close()
@@ -337,7 +357,9 @@ def get_segment(recording: Recording, segment_id: int) -> Optional[TranscriptSeg
     return next((s for s in recording.segments if s.id == segment_id), None)
 
 
-def update_segment(db: Session, recording: Recording, segment: TranscriptSegment, data: SegmentUpdate) -> TranscriptSegment:
+def update_segment(
+    db: Session, recording: Recording, segment: TranscriptSegment, data: SegmentUpdate
+) -> TranscriptSegment:
     """Corrige le texte ou le locuteur d'un segment (relecture uniquement)."""
     _require_status(recording, "relecture")
     if data.texte is not None:

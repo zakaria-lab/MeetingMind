@@ -1,9 +1,9 @@
 """Router FastAPI pour les routes relatives aux réunions et leurs sous-ressources."""
 
-from datetime import date
 import logging
-from typing import Callable, List, Optional
 import uuid
+from datetime import date
+from typing import Callable, List, Optional
 
 from fastapi import (
     APIRouter,
@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_owner_id
 from app.db import get_db, get_session_factory
+from app.metrics import VALIDATIONS
 from app.models import Decision, DiscussionPoint, OpenPoint, Task
 from app.schemas import (
     DecisionCreate,
@@ -185,10 +186,12 @@ def validate_meeting_endpoint(
     try:
         validated = meeting_service.validate_meeting(db=db, meeting=meeting)
     except meeting_service.ConflictError as e:
+        VALIDATIONS.labels(code="409").inc()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(e),
         ) from e
+    VALIDATIONS.labels(code="200").inc()
     if notifier is not None:
         background_tasks.add_task(
             n8n.send_meeting_in_background, session_factory, validated.id, notifier
@@ -381,11 +384,7 @@ def patch_task_in_meeting(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Réunion #{meeting_id} introuvable.",
         )
-    task = (
-        db.query(Task)
-        .filter(Task.id == task_id, Task.meeting_id == meeting_id)
-        .first()
-    )
+    task = db.query(Task).filter(Task.id == task_id, Task.meeting_id == meeting_id).first()
     if not task:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -417,11 +416,7 @@ def remove_task(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Réunion #{meeting_id} introuvable.",
         )
-    task = (
-        db.query(Task)
-        .filter(Task.id == task_id, Task.meeting_id == meeting_id)
-        .first()
-    )
+    task = db.query(Task).filter(Task.id == task_id, Task.meeting_id == meeting_id).first()
     if not task:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

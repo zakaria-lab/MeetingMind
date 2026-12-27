@@ -2,8 +2,10 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.auth import check_auth_settings
+from app.config import settings
 from app.routers import contacts, integrations, meetings, n8n, recordings, tasks
 from app.services.n8n import check_n8n_settings
 
@@ -19,10 +21,10 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Configuration CORS pour autoriser l'accès depuis l'interface Vite frontend
+# CORS : origines de l'interface (Vite en local, Static Web Apps en production)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=settings.cors_origins_list(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -35,6 +37,10 @@ app.include_router(n8n.router)
 app.include_router(integrations.router)
 app.include_router(recordings.router)
 
+# Métriques Prometheus (/metrics) : trafic HTTP et métriques métier de app.metrics.
+# Aucune donnée de réunion n'y figure (compteurs et durées uniquement).
+Instrumentator().instrument(app).expose(app, include_in_schema=False)
+
 
 @app.get("/health")
 def health_check() -> dict[str, str]:
@@ -44,4 +50,3 @@ def health_check() -> dict[str, str]:
         dict[str, str]: Dictionnaire indiquant le statut opérationnel.
     """
     return {"status": "ok"}
-

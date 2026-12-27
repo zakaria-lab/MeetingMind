@@ -1,0 +1,24 @@
+{
+  "source": "docs/whisper-faisabilite.md, section 4.2 (mode strict, entrée WebM/Opus, format de MediaRecorder)",
+  "machine": "AMD Ryzen 7 5700U, CPU int8, 8 threads",
+  "audio_secondes": 93.1,
+  "mots_reference": 236,
+  "candidats": [
+    {
+      "modele": "small",
+      "chargement_s": 2.38,
+      "transcription_s": 30.71,
+      "facteur_temps_reel": 0.33,
+      "memoire_pic_mo": 691,
+      "wer": 0.041
+    },
+    {
+      "modele": "large-v3-turbo",
+      "chargement_s": 6.33,
+      "transcription_s": 65.52,
+      "facteur_temps_reel": 0.70,
+      "memoire_pic_mo": 1816,
+      "wer": 0.004
+    }
+  ]
+}
