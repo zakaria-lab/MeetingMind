@@ -6,10 +6,10 @@ sur lui ; un élément d'un autre propriétaire est traité comme introuvable.
 ``None`` correspond au mode local sans authentification : aucun filtrage.
 """
 
-from datetime import date
 import logging
-from typing import List, Optional
 import uuid
+from datetime import date
+from typing import List, Optional
 
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
@@ -25,7 +25,7 @@ from app.schemas import (
     TaskUpdate,
 )
 from app.services.dates import normalize_deadline
-from app.services.extraction import ExtractionError, extract
+from app.services.extraction import extract
 from app.services.guardrails import apply_guardrails
 from app.services.llm_client import LLMClient
 from app.services.preprocessing import (
@@ -268,9 +268,7 @@ def validate_meeting(db: Session, meeting: Meeting) -> Meeting:
         *meeting.points_ouverts,
     ]
     if any(item.a_verifier for item in items):
-        raise ConflictError(
-            "Impossible de valider la réunion : des éléments restent à vérifier."
-        )
+        raise ConflictError("Impossible de valider la réunion : des éléments restent à vérifier.")
 
     meeting.statut = "valide"
     db.commit()
@@ -449,9 +447,7 @@ def get_tasks(
     if statut is not None:
         query = query.filter(Task.statut == statut)
     if responsable is not None and responsable.strip():
-        query = query.filter(
-            func.lower(Task.responsable) == responsable.strip().lower()
-        )
+        query = query.filter(func.lower(Task.responsable) == responsable.strip().lower())
     if en_retard is True:
         today = date.today()
         query = query.filter(

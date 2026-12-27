@@ -1,8 +1,8 @@
 """Tests unitaires de la phase 4 : horodatages, contrat d'extraction v2, transcripteur, travaux."""
 
-from dataclasses import dataclass
 import json
 import threading
+from dataclasses import dataclass
 
 import pytest
 
@@ -58,7 +58,9 @@ def test_locate_exact_case_insensitive_and_fuzzy() -> None:
     timed = build_timed_transcript(SEGMENTS)
     assert timed.locate("Nous validons le budget.") == 2.5
     assert timed.locate("bonjour à tous.") == 0.0
-    assert timed.locate("Je vais préparer le planing.") == 6.0  # faute de frappe : recherche approchée
+    assert (
+        timed.locate("Je vais préparer le planing.") == 6.0
+    )  # faute de frappe : recherche approchée
     assert timed.locate("Le fournisseur reste à choisir.") == 9.0
 
 
@@ -94,7 +96,10 @@ def test_v1_response_still_valid_with_empty_new_lists() -> None:
 
 
 def test_v2_rejects_unknown_fields_in_points() -> None:
-    bad = {**V1_RESPONSE, "points_discutes": [{"titre": "T", "synthese": "S", "source": "x", "minute": 3}]}
+    bad = {
+        **V1_RESPONSE,
+        "points_discutes": [{"titre": "T", "synthese": "S", "source": "x", "minute": 3}],
+    }
     with pytest.raises(ValueError):
         ExtractionResult.model_validate(bad)
 
@@ -106,9 +111,15 @@ def test_guardrails_flag_invented_point_sources() -> None:
             **V1_RESPONSE,
             "points_discutes": [
                 {"titre": "Budget", "synthese": "Validé.", "source": "Nous validons le budget."},
-                {"titre": "Serveur", "synthese": "Inventé.", "source": "Nous changeons de serveur."},
+                {
+                    "titre": "Serveur",
+                    "synthese": "Inventé.",
+                    "source": "Nous changeons de serveur.",
+                },
             ],
-            "points_ouverts": [{"question": "Fournisseur ?", "source": "On verra pour le fournisseur."}],
+            "points_ouverts": [
+                {"question": "Fournisseur ?", "source": "On verra pour le fournisseur."}
+            ],
         }
     )
     guarded = apply_guardrails(result, transcript, ["Alice", "Bruno"])
@@ -132,14 +143,24 @@ def test_chunked_extraction_merges_points_without_duplicates() -> None:
             {
                 **V1_RESPONSE,
                 "points_discutes": [point],
-                "points_ouverts": [{"question": f"Q{len(responses)}", "source": "Phrase numéro 2 de la réunion."}],
+                "points_ouverts": [
+                    {"question": f"Q{len(responses)}", "source": "Phrase numéro 2 de la réunion."}
+                ],
             }
         )
 
-    result = extract(transcript, llm_client=MockLLMClient(respond), max_chunk_chars=150, prompt_version="v4")
+    result = extract(
+        transcript, llm_client=MockLLMClient(respond), max_chunk_chars=150, prompt_version="v4"
+    )
     assert len(responses) > 1  # découpage effectif
-    assert result.points_discutes == [ExtractionResult.model_validate({**V1_RESPONSE, "points_discutes": [point]}).points_discutes[0]]
-    assert [p.question for p in result.points_ouverts] == [f"Q{i}" for i in range(1, len(responses) + 1)]
+    assert result.points_discutes == [
+        ExtractionResult.model_validate(
+            {**V1_RESPONSE, "points_discutes": [point]}
+        ).points_discutes[0]
+    ]
+    assert [p.question for p in result.points_ouverts] == [
+        f"Q{i}" for i in range(1, len(responses) + 1)
+    ]
     assert result.resume == "Résumé global."
 
 

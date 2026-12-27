@@ -7,8 +7,8 @@ contenu ou une confirmation explicite ; les dates restent calculées par le code
 from datetime import date
 from typing import Iterator
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 
 from app.db import get_db
 from app.main import app
@@ -145,7 +145,8 @@ def test_user_can_flag_item_again(client: TestClient, ids: dict) -> None:
 def test_decision_content_correction_clears_flag(client: TestClient, ids: dict) -> None:
     """Corriger le texte d'une décision lève « à vérifier »."""
     response = client.patch(
-        f"/meetings/{ids['meeting']}/decisions/{ids['decision']}", json={"texte": "Lancer la démo lundi."}
+        f"/meetings/{ids['meeting']}/decisions/{ids['decision']}",
+        json={"texte": "Lancer la démo lundi."},
     )
     assert response.json()["a_verifier"] is False
 

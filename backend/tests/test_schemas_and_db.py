@@ -1,12 +1,12 @@
 """Tests de validation des schémas Pydantic et des opérations de base de données."""
 
 from datetime import date
+
 import pytest
 from pydantic import ValidationError
 
 from app.models import Decision, Meeting, Task
 from app.schemas import ExtractedDecision, ExtractedTask, ExtractionResult
-
 
 # ==============================================================================
 # Tests Schémas LLM (ExtractionResult, ExtractedDecision, ExtractedTask)
@@ -186,9 +186,7 @@ def test_create_and_read_meeting_with_relations(db_session) -> None:
     db_session.commit()
 
     # 2. Lecture et vérifications
-    retrieved_meeting = (
-        db_session.query(Meeting).filter(Meeting.id == new_meeting.id).first()
-    )
+    retrieved_meeting = db_session.query(Meeting).filter(Meeting.id == new_meeting.id).first()
     assert retrieved_meeting is not None
     assert retrieved_meeting.titre == "Réunion de Lancement"
     assert retrieved_meeting.statut == "brouillon"

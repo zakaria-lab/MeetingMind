@@ -17,9 +17,16 @@ from app.models import Base, Meeting, Task
 
 APP_DIR = Path(__file__).resolve().parent.parent / "app"
 TABLES = (
-    "meetings", "decisions", "tasks", "contacts",
-    "recordings", "transcript_segments", "discussion_points", "open_points",
+    "meetings",
+    "decisions",
+    "tasks",
+    "contacts",
+    "recordings",
+    "transcript_segments",
+    "discussion_points",
+    "open_points",
 )
+
 
 def _insert_meeting(engine: Engine) -> int:
     """Insère une réunion minimale et retourne son identifiant."""
@@ -165,9 +172,7 @@ def test_foreign_keys_cascade_in_database(db_engine: Engine, db_session_factory)
         )
         connection.execute(text("DELETE FROM meetings WHERE id = :m"), {"m": meeting_id})
         remaining = connection.execute(
-            text(
-                "SELECT (SELECT count(*) FROM tasks) + (SELECT count(*) FROM decisions)"
-            )
+            text("SELECT (SELECT count(*) FROM tasks) + (SELECT count(*) FROM decisions)")
         ).scalar_one()
     assert remaining == 0
 
@@ -202,9 +207,7 @@ def _api_roles_exist(engine: Engine) -> bool:
 
 
 @pytest.mark.parametrize("role", ["anon", "authenticated"])
-def test_api_roles_have_no_privileges(
-    db_engine: Engine, db_session_factory, role: str
-) -> None:
+def test_api_roles_have_no_privileges(db_engine: Engine, db_session_factory, role: str) -> None:
     """Les rôles de l'API publique ne peuvent pas lire les tables (droits révoqués)."""
     if not _api_roles_exist(db_engine):
         pytest.skip("Rôles anon/authenticated absents de cette base.")

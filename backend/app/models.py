@@ -44,12 +44,12 @@ MEETING_ORIGINS = ("import", "enregistrement")
 # Cycle de vie d'un enregistrement (phase 4).
 RECORDING_STATUSES = (
     "enregistrement",  # morceaux audio en cours de réception
-    "en_attente",      # enregistrement terminé, transcription en file
-    "transcription",   # Whisper en cours
-    "relecture",       # segments prêts : relecture humaine obligatoire
-    "analyse",         # extraction LLM en cours
-    "termine",         # compte rendu créé (meeting_id renseigné)
-    "erreur",          # échec (message_erreur renseigné)
+    "en_attente",  # enregistrement terminé, transcription en file
+    "transcription",  # Whisper en cours
+    "relecture",  # segments prêts : relecture humaine obligatoire
+    "analyse",  # extraction LLM en cours
+    "termine",  # compte rendu créé (meeting_id renseigné)
+    "erreur",  # échec (message_erreur renseigné)
 )
 
 
@@ -76,16 +76,12 @@ class Meeting(Base):
     __tablename__ = "meetings"
     __table_args__ = (
         CheckConstraint(_in_list("statut", MEETING_STATUSES), name="statut"),
-        CheckConstraint(
-            _in_list("envoi_n8n_statut", N8N_SEND_STATUSES), name="envoi_n8n_statut"
-        ),
+        CheckConstraint(_in_list("envoi_n8n_statut", N8N_SEND_STATUSES), name="envoi_n8n_statut"),
         CheckConstraint(_in_list("origine", MEETING_ORIGINS), name="origine"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    owner_id: Mapped[Optional[uuid.UUID]] = mapped_column(
-        Uuid, nullable=True, index=True
-    )
+    owner_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, nullable=True, index=True)
     titre: Mapped[str] = mapped_column(Text, nullable=False)
     date_reunion: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     transcription: Mapped[str] = mapped_column(Text, nullable=False)
@@ -155,9 +151,7 @@ class Task(Base):
     """Représente une tâche d'action extraite d'une réunion."""
 
     __tablename__ = "tasks"
-    __table_args__ = (
-        CheckConstraint(_in_list("statut", TASK_STATUSES), name="statut"),
-    )
+    __table_args__ = (CheckConstraint(_in_list("statut", TASK_STATUSES), name="statut"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     meeting_id: Mapped[int] = mapped_column(
@@ -166,18 +160,12 @@ class Task(Base):
         nullable=False,
         index=True,
     )
-    owner_id: Mapped[Optional[uuid.UUID]] = mapped_column(
-        Uuid, nullable=True, index=True
-    )
+    owner_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, nullable=True, index=True)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     responsable: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     echeance_texte: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    echeance_date: Mapped[Optional[date]] = mapped_column(
-        Date, nullable=True, index=True
-    )
-    statut: Mapped[str] = mapped_column(
-        Text, default="a_faire", nullable=False, index=True
-    )
+    echeance_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True, index=True)
+    statut: Mapped[str] = mapped_column(Text, default="a_faire", nullable=False, index=True)
     source: Mapped[str] = mapped_column(Text, nullable=False)
     a_verifier: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     raison_verification: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -208,9 +196,7 @@ class Contact(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    owner_id: Mapped[Optional[uuid.UUID]] = mapped_column(
-        Uuid, nullable=True, index=True
-    )
+    owner_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, nullable=True, index=True)
     nom: Mapped[str] = mapped_column(Text, nullable=False)
     email: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
@@ -275,9 +261,7 @@ class Recording(Base):
     owner_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, nullable=True, index=True)
     titre: Mapped[str] = mapped_column(Text, nullable=False)
     date_reunion: Mapped[date] = mapped_column(Date, nullable=False)
-    statut: Mapped[str] = mapped_column(
-        Text, default="enregistrement", nullable=False, index=True
-    )
+    statut: Mapped[str] = mapped_column(Text, default="enregistrement", nullable=False, index=True)
     consentement: Mapped[bool] = mapped_column(Boolean, nullable=False)
     mime_type: Mapped[str] = mapped_column(Text, nullable=False)
     nb_morceaux: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

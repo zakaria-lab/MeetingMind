@@ -6,8 +6,8 @@ intervenants) -> analyser (tâche de fond) -> réunion créée au statut
 « brouillon », validée ensuite comme une réunion importée.
 """
 
-from typing import List, Optional
 import uuid
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
@@ -49,17 +49,28 @@ def _job_key(recording_id: int) -> str:
 def _get_or_404(db: Session, recording_id: int, owner_id: Optional[uuid.UUID]) -> Recording:
     recording = service.get_recording(db, recording_id, owner_id)
     if recording is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"Enregistrement #{recording_id} introuvable.")
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, detail=f"Enregistrement #{recording_id} introuvable."
+        )
     return recording
 
 
 def _http_error(exc: Exception) -> HTTPException:
     """Traduit les erreurs du service : entrée invalide 400, état incompatible 409."""
-    code = status.HTTP_409_CONFLICT if isinstance(exc, RecordingStateError) else status.HTTP_400_BAD_REQUEST
+    code = (
+        status.HTTP_409_CONFLICT
+        if isinstance(exc, RecordingStateError)
+        else status.HTTP_400_BAD_REQUEST
+    )
     return HTTPException(code, detail=str(exc))
 
 
-@router.post("", response_model=RecordingRead, status_code=status.HTTP_201_CREATED, summary="Ouvrir un enregistrement")
+@router.post(
+    "",
+    response_model=RecordingRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Ouvrir un enregistrement",
+)
 def create_recording(
     data: RecordingCreate,
     db: Session = Depends(get_db),
@@ -93,16 +104,26 @@ async def _read_body_limited(request: Request, limit: int) -> bytes:
     """Lit le corps sans dépasser la limite (refus dès le dépassement)."""
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=f"Morceau trop volumineux (maximum {limit // (1024 * 1024)} Mo).")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            detail=f"Morceau trop volumineux (maximum {limit // (1024 * 1024)} Mo).",
+        )
     received = bytearray()
     async for part in request.stream():
         received.extend(part)
         if len(received) > limit:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=f"Morceau trop volumineux (maximum {limit // (1024 * 1024)} Mo).")
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                detail=f"Morceau trop volumineux (maximum {limit // (1024 * 1024)} Mo).",
+            )
     return bytes(received)
 
 
-@router.put("/{recording_id}/chunks/{index}", response_model=RecordingRead, summary="Envoyer un morceau audio")
+@router.put(
+    "/{recording_id}/chunks/{index}",
+    response_model=RecordingRead,
+    summary="Envoyer un morceau audio",
+)
 async def upload_chunk(
     recording_id: int,
     index: int,
@@ -115,7 +136,9 @@ async def upload_chunk(
     recording = _get_or_404(db, recording_id, owner_id)
     data = await _read_body_limited(request, settings.RECORDING_MAX_CHUNK_BYTES)
     try:
-        return service.save_chunk(db, storage, recording, index, data, request.headers.get("content-type"))
+        return service.save_chunk(
+            db, storage, recording, index, data, request.headers.get("content-type")
+        )
     except (RecordingInputError, RecordingStateError) as exc:
         raise _http_error(exc) from exc
 
@@ -144,7 +167,10 @@ def _submit_transcription(
         lambda: service.run_transcription(session_factory, storage, recording_id, transcriber),
     )
     if not submitted:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail="Un traitement est déjà en cours pour cet enregistrement.")
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="Un traitement est déjà en cours pour cet enregistrement.",
+        )
 
 
 @router.post(
@@ -191,7 +217,10 @@ def retry_transcription(
 ) -> Recording:
     recording = _get_or_404(db, recording_id, owner_id)
     if runner.is_running(_job_key(recording.id)):
-        raise HTTPException(status.HTTP_409_CONFLICT, detail="Un traitement est déjà en cours pour cet enregistrement.")
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="Un traitement est déjà en cours pour cet enregistrement.",
+        )
     try:
         service.prepare_retry(db, storage, recording)
     except RecordingStateError as exc:
@@ -201,7 +230,11 @@ def retry_transcription(
     return recording
 
 
-@router.get("/{recording_id}/segments", response_model=List[SegmentRead], summary="Segments de la transcription")
+@router.get(
+    "/{recording_id}/segments",
+    response_model=List[SegmentRead],
+    summary="Segments de la transcription",
+)
 def list_segments(
     recording_id: int,
     db: Session = Depends(get_db),
@@ -269,7 +302,10 @@ def analyze_recording(
     """Exige la confirmation de la relecture et des intervenants nommés (409 sinon)."""
     recording = _get_or_404(db, recording_id, owner_id)
     if runner.is_running(_job_key(recording.id)):
-        raise HTTPException(status.HTTP_409_CONFLICT, detail="Un traitement est déjà en cours pour cet enregistrement.")
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="Un traitement est déjà en cours pour cet enregistrement.",
+        )
     try:
         service.start_analysis(db, recording)
     except RecordingStateError as exc:
@@ -282,7 +318,9 @@ def analyze_recording(
     return recording
 
 
-@router.delete("/{recording_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer un enregistrement")
+@router.delete(
+    "/{recording_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer un enregistrement"
+)
 def delete_recording(
     recording_id: int,
     db: Session = Depends(get_db),
@@ -293,6 +331,8 @@ def delete_recording(
     """Supprime l'audio, la transcription et la session ; la réunion créée est conservée."""
     recording = _get_or_404(db, recording_id, owner_id)
     if runner.is_running(_job_key(recording.id)):
-        raise HTTPException(status.HTTP_409_CONFLICT, detail="Traitement en cours : réessayez une fois terminé.")
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail="Traitement en cours : réessayez une fois terminé."
+        )
     service.delete_recording(db, storage, recording)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

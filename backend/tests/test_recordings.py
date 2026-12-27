@@ -4,13 +4,13 @@ Aucun modèle Whisper ni appel réseau : ``MockTranscriber``, ``MockLLMClient``,
 exécution des travaux en ligne (``InlineJobRunner``) et dossier audio temporaire.
 """
 
-from datetime import date
 import json
+from datetime import date
 from pathlib import Path
 from typing import Iterator
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 
 from app.config import settings
 from app.db import get_db, get_session_factory
@@ -56,11 +56,22 @@ def llm_response(**overrides) -> str:
             }
         ],
         "points_discutes": [
-            {"titre": "Budget", "synthese": "Le budget est validé.", "source": "Bonjour à tous, nous validons le budget du projet."},
-            {"titre": "Hébergement", "synthese": "Discussion inventée.", "source": "Nous changeons d'hébergeur demain."},
+            {
+                "titre": "Budget",
+                "synthese": "Le budget est validé.",
+                "source": "Bonjour à tous, nous validons le budget du projet.",
+            },
+            {
+                "titre": "Hébergement",
+                "synthese": "Discussion inventée.",
+                "source": "Nous changeons d'hébergeur demain.",
+            },
         ],
         "points_ouverts": [
-            {"question": "Quel fournisseur choisir ?", "source": "La question du fournisseur reste ouverte."}
+            {
+                "question": "Quel fournisseur choisir ?",
+                "source": "La question du fournisseur reste ouverte.",
+            }
         ],
     }
     data.update(overrides)
@@ -113,7 +124,12 @@ def ctx(db_session_factory, tmp_path) -> Iterator[dict]:
 
 def create(client: TestClient, **overrides) -> dict:
     """Ouvre un enregistrement valide."""
-    body = {"titre": "Point projet", "date_reunion": "2026-12-01", "consentement": True, "mime_type": "audio/webm;codecs=opus"}
+    body = {
+        "titre": "Point projet",
+        "date_reunion": "2026-12-01",
+        "consentement": True,
+        "mime_type": "audio/webm;codecs=opus",
+    }
     body.update(overrides)
     response = client.post("/recordings", json=body)
     assert response.status_code == 201, response.text
@@ -121,7 +137,9 @@ def create(client: TestClient, **overrides) -> dict:
 
 
 def put_chunk(client: TestClient, rec_id: int, index: int, data: bytes, mime: str = "audio/webm"):
-    return client.put(f"/recordings/{rec_id}/chunks/{index}", content=data, headers={"Content-Type": mime})
+    return client.put(
+        f"/recordings/{rec_id}/chunks/{index}", content=data, headers={"Content-Type": mime}
+    )
 
 
 def record_and_finish(ctx: dict) -> dict:
@@ -138,9 +156,20 @@ def record_and_finish(ctx: dict) -> dict:
 def review(ctx: dict, rec_id: int) -> None:
     """Relecture : Alice pour tous, puis Bruno pour le deuxième segment."""
     client = ctx["client"]
-    assert client.post(f"/recordings/{rec_id}/speakers/rename", json={"ancien": "Intervenant 1", "nouveau": "Alice"}).status_code == 200
+    assert (
+        client.post(
+            f"/recordings/{rec_id}/speakers/rename",
+            json={"ancien": "Intervenant 1", "nouveau": "Alice"},
+        ).status_code
+        == 200
+    )
     segments = client.get(f"/recordings/{rec_id}/segments").json()
-    assert client.patch(f"/recordings/{rec_id}/segments/{segments[1]['id']}", json={"locuteur": "Bruno"}).status_code == 200
+    assert (
+        client.patch(
+            f"/recordings/{rec_id}/segments/{segments[1]['id']}", json={"locuteur": "Bruno"}
+        ).status_code
+        == 200
+    )
 
 
 # --------------------------------------------------------------------------
@@ -164,7 +193,13 @@ def test_create_normalizes_mime_and_title(ctx: dict) -> None:
 
 def test_unsupported_format_is_rejected(ctx: dict) -> None:
     response = ctx["client"].post(
-        "/recordings", json={"titre": "R", "date_reunion": "2026-12-01", "consentement": True, "mime_type": "video/x-msvideo"}
+        "/recordings",
+        json={
+            "titre": "R",
+            "date_reunion": "2026-12-01",
+            "consentement": True,
+            "mime_type": "video/x-msvideo",
+        },
     )
     assert response.status_code == 400
 
@@ -207,13 +242,20 @@ def test_chunk_size_limits(ctx: dict, monkeypatch) -> None:
 def test_chunk_with_other_content_type_is_rejected(ctx: dict) -> None:
     rec = create(ctx["client"])
     assert put_chunk(ctx["client"], rec["id"], 0, WEBM_HEADER, mime="audio/mpeg").status_code == 400
-    assert put_chunk(ctx["client"], rec["id"], 0, WEBM_HEADER, mime="application/octet-stream").status_code == 200
+    assert (
+        put_chunk(
+            ctx["client"], rec["id"], 0, WEBM_HEADER, mime="application/octet-stream"
+        ).status_code
+        == 200
+    )
 
 
 def test_finish_requires_all_chunks(ctx: dict) -> None:
     client = ctx["client"]
     rec = create(client)
-    assert client.post(f"/recordings/{rec['id']}/finish", json={}).status_code == 400  # aucun morceau
+    assert (
+        client.post(f"/recordings/{rec['id']}/finish", json={}).status_code == 400
+    )  # aucun morceau
     put_chunk(client, rec["id"], 0, WEBM_HEADER)
     put_chunk(client, rec["id"], 2, WEBM_NEXT)
     response = client.post(f"/recordings/{rec['id']}/finish", json={})
@@ -291,11 +333,21 @@ def test_segment_edit_and_validation(ctx: dict) -> None:
     client = ctx["client"]
     rec = record_and_finish(ctx)
     segment = client.get(f"/recordings/{rec['id']}/segments").json()[0]
-    response = client.patch(f"/recordings/{rec['id']}/segments/{segment['id']}", json={"texte": "  Bonjour   à tous.  "})
+    response = client.patch(
+        f"/recordings/{rec['id']}/segments/{segment['id']}", json={"texte": "  Bonjour   à tous.  "}
+    )
     assert response.status_code == 200
     assert response.json()["texte"] == "Bonjour à tous."
-    assert client.patch(f"/recordings/{rec['id']}/segments/{segment['id']}", json={"texte": "   "}).status_code == 422
-    assert client.patch(f"/recordings/{rec['id']}/segments/999999", json={"texte": "x"}).status_code == 404
+    assert (
+        client.patch(
+            f"/recordings/{rec['id']}/segments/{segment['id']}", json={"texte": "   "}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.patch(f"/recordings/{rec['id']}/segments/999999", json={"texte": "x"}).status_code
+        == 404
+    )
 
 
 def test_segment_edit_refused_outside_review(ctx: dict) -> None:
@@ -304,7 +356,12 @@ def test_segment_edit_refused_outside_review(ctx: dict) -> None:
     review(ctx, rec["id"])
     client.post(f"/recordings/{rec['id']}/analyze", json={"confirmer_relecture": True})
     segment = client.get(f"/recordings/{rec['id']}/segments").json()[0]
-    assert client.patch(f"/recordings/{rec['id']}/segments/{segment['id']}", json={"texte": "x"}).status_code == 409
+    assert (
+        client.patch(
+            f"/recordings/{rec['id']}/segments/{segment['id']}", json={"texte": "x"}
+        ).status_code
+        == 409
+    )
 
 
 def test_rename_speaker(ctx: dict) -> None:
@@ -361,7 +418,9 @@ def test_full_flow_with_timestamps(ctx: dict, monkeypatch) -> None:
     task = meeting["tasks"][0]
     assert task["responsable"] == "Bruno"
     assert task["debut_secondes"] == 4.2
-    assert task["echeance_date"] == "2026-12-04"  # calculée par le code (« vendredi prochain » = vendredi de la semaine)
+    assert (
+        task["echeance_date"] == "2026-12-04"
+    )  # calculée par le code (« vendredi prochain » = vendredi de la semaine)
     assert meeting["points_ouverts"][0]["debut_secondes"] == 9.8
     budget, invented = meeting["points_discutes"]
     assert (budget["a_verifier"], budget["debut_secondes"]) == (False, 0.0)
@@ -371,7 +430,9 @@ def test_full_flow_with_timestamps(ctx: dict, monkeypatch) -> None:
 
     # Un point « à vérifier » bloque la validation, comme décisions et tâches.
     assert client.post(f"/meetings/{meeting['id']}/validate").status_code == 409
-    patched = client.patch(f"/meetings/{meeting['id']}/points-discutes/{invented['id']}", json={"a_verifier": False})
+    patched = client.patch(
+        f"/meetings/{meeting['id']}/points-discutes/{invented['id']}", json={"a_verifier": False}
+    )
     assert patched.json()["a_verifier"] is False
     assert client.post(f"/meetings/{meeting['id']}/validate").status_code == 200
 
@@ -404,7 +465,9 @@ def test_default_prompt_v3_gives_no_points(ctx: dict) -> None:
     rec = record_and_finish(ctx)
     review(ctx, rec["id"])
     client.post(f"/recordings/{rec['id']}/analyze", json={"confirmer_relecture": True})
-    meeting = client.get(f"/meetings/{client.get(f'/recordings/{rec['id']}').json()['meeting_id']}").json()
+    meeting = client.get(
+        f"/meetings/{client.get(f'/recordings/{rec['id']}').json()['meeting_id']}"
+    ).json()
     assert meeting["points_discutes"] == [] and meeting["points_ouverts"] == []
     assert "points_discutes" not in ctx["llm"].calls[0]["user"]
 
@@ -447,8 +510,11 @@ def test_list_recordings_and_owner_filter(ctx: dict) -> None:
     session = ctx["factory"]()
     try:
         other = Recording(
-            owner_id=uuid.uuid4(), titre="Autre", date_reunion=date(2026, 12, 1),
-            consentement=True, mime_type="audio/webm",
+            owner_id=uuid.uuid4(),
+            titre="Autre",
+            date_reunion=date(2026, 12, 1),
+            consentement=True,
+            mime_type="audio/webm",
         )
         session.add(other)
         session.commit()

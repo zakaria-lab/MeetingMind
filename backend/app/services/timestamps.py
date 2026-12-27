@@ -9,9 +9,9 @@ réplique par ligne : les segments consécutifs d'un même locuteur sont réunis
 sur une ligne.
 """
 
+import logging
 from dataclasses import dataclass
 from difflib import SequenceMatcher
-import logging
 from typing import Iterable, Optional, Protocol, Sequence
 
 logger = logging.getLogger(__name__)
@@ -108,6 +108,8 @@ def _find_position(source: str, text: str) -> Optional[int]:
     return None
 
 
-def locate_all(transcript: TimedTranscript, sources: Sequence[Optional[str]]) -> list[Optional[float]]:
+def locate_all(
+    transcript: TimedTranscript, sources: Sequence[Optional[str]]
+) -> list[Optional[float]]:
     """Horodatage de plusieurs citations (même ordre)."""
     return [transcript.locate(source) for source in sources]

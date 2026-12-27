@@ -1,13 +1,13 @@
 """Tests unitaires de la couche d'extraction LLM avec MockLLMClient."""
 
-from datetime import date
 import json
+from datetime import date
+
 import pytest
 
 from app.schemas import ExtractionResult
 from app.services.extraction import ExtractionError, clean_json_response, extract
 from app.services.llm_client import MockLLMClient
-
 
 VALID_EXTRACTION_JSON = json.dumps(
     {
@@ -85,7 +85,10 @@ def test_extract_valid_json() -> None:
     )
 
     assert isinstance(result, ExtractionResult)
-    assert result.resume == "Validation du nouveau socle technique et attribution des premières tâches."
+    assert (
+        result.resume
+        == "Validation du nouveau socle technique et attribution des premières tâches."
+    )
     assert len(result.decisions) == 1
     assert result.decisions[0].texte == "Migration vers PostgreSQL."
     assert len(result.taches) == 1

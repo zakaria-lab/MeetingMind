@@ -1,7 +1,5 @@
 """Tests unitaires des garde-fous anti-invention et vérification des citations/responsables."""
 
-import pytest
-
 from app.schemas import (
     ExtractedDecision,
     ExtractedTask,
@@ -65,7 +63,9 @@ def test_verify_responsible_presence_speaker_and_text() -> None:
     assert reason is None
 
     # Cas absent légitime (None)
-    resp_none, flag_none, reason_none = verify_responsible_presence(None, SAMPLE_TRANSCRIPT, SAMPLE_SPEAKERS)
+    resp_none, flag_none, reason_none = verify_responsible_presence(
+        None, SAMPLE_TRANSCRIPT, SAMPLE_SPEAKERS
+    )
     assert resp_none is None
     assert flag_none is False
     assert reason_none is None
@@ -73,7 +73,9 @@ def test_verify_responsible_presence_speaker_and_text() -> None:
 
 def test_verify_responsible_presence_invented_resets_to_none() -> None:
     """Vérifie qu'un responsable absent de la transcription et des locuteurs devient None et est signalé."""
-    resp, flag, reason = verify_responsible_presence("Alexandre", SAMPLE_TRANSCRIPT, SAMPLE_SPEAKERS)
+    resp, flag, reason = verify_responsible_presence(
+        "Alexandre", SAMPLE_TRANSCRIPT, SAMPLE_SPEAKERS
+    )
     assert resp is None
     assert flag is True
     assert reason is not None

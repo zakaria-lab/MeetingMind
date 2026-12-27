@@ -4,17 +4,17 @@ Aucun appel réseau : les clés de signature sont générées localement et la
 source JWKS est simulée.
 """
 
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
 import io
 import json
-from typing import Any, Iterator
 import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Any, Iterator
 
-from cryptography.hazmat.primitives.asymmetric import ec, rsa
-from fastapi.testclient import TestClient
 import jwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from fastapi.testclient import TestClient
 
 from app import auth
 from app.auth import AuthError, TokenVerifier, build_token_verifier, get_token_verifier
@@ -94,9 +94,7 @@ def make_token(
 @pytest.fixture
 def verifier() -> TokenVerifier:
     """Vérificateur de test (JWKS simulé, secret HS256 historique configuré)."""
-    return TokenVerifier(
-        issuer=ISSUER, key_source=FakeKeySource(), legacy_secret=LEGACY_SECRET
-    )
+    return TokenVerifier(issuer=ISSUER, key_source=FakeKeySource(), legacy_secret=LEGACY_SECRET)
 
 
 # ==============================================================================
@@ -107,9 +105,7 @@ def verifier() -> TokenVerifier:
 @pytest.mark.parametrize(
     "algorithm,kid", [("ES256", "cle-ec"), ("RS256", "cle-rsa"), ("HS256", "")]
 )
-def test_valid_token_returns_user_id(
-    verifier: TokenVerifier, algorithm: str, kid: str
-) -> None:
+def test_valid_token_returns_user_id(verifier: TokenVerifier, algorithm: str, kid: str) -> None:
     """Un jeton valide (clés asymétriques ou secret historique) donne l'identifiant de l'utilisateur."""
     token = make_token(algorithm=algorithm, kid=kid)
     assert verifier.verify(token) == USER_A

@@ -1,11 +1,11 @@
 """Tests d'intégration de l'API backend pour MeetingMind AI."""
 
-from datetime import date, timedelta
 import io
 import json
+from datetime import date, timedelta
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 
 from app.db import get_db
 from app.main import app

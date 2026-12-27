@@ -1,8 +1,8 @@
 """Tests de cohérence et de validation du jeu de données et de la vérité terrain."""
 
-import json
-from pathlib import Path
 import re
+from pathlib import Path
+
 import pytest
 
 from app.schemas import ExtractionResult
@@ -24,7 +24,9 @@ def test_transcript_file_structure(index: int) -> None:
 
     assert filepath.is_file(), f"Le fichier de transcription {filename} n'existe pas."
 
-    lines = [line.strip() for line in filepath.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = [
+        line.strip() for line in filepath.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
     assert (
         40 <= len(lines) <= 120
     ), f"{filename} doit contenir entre 40 et 120 lignes, trouvé: {len(lines)}"
@@ -67,7 +69,9 @@ def test_annotation_consistency_with_transcript(index: int) -> None:
 
     # 3. Vérification de chaque source de tâche (sans préfixe et mot pour mot)
     for idx_task, task in enumerate(result.taches):
-        assert task.description.strip(), f"Tâche {idx_task} dans {annotation_filename} sans description."
+        assert (
+            task.description.strip()
+        ), f"Tâche {idx_task} dans {annotation_filename} sans description."
         assert not SPEAKER_PREFIX_PATTERN.match(
             task.source
         ), f"Source tâche '{task.source}' commence par un préfixe de type 'Nom : '."
@@ -115,6 +119,6 @@ def test_special_cases_coverage() -> None:
         (ANNOTATIONS_DIR / "reunion_07.json").read_text(encoding="utf-8")
     )
     responsables = {t.responsable for t in res_07.taches}
-    assert "Thomas Martin" in responsables and "Thomas Bernard" in responsables, (
-        "reunion_07 doit distinguer Thomas Martin et Thomas Bernard."
-    )
+    assert (
+        "Thomas Martin" in responsables and "Thomas Bernard" in responsables
+    ), "reunion_07 doit distinguer Thomas Martin et Thomas Bernard."

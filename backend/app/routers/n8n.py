@@ -70,4 +70,3 @@ def list_open_tasks_for_reminders(db: Session = Depends(get_db)) -> List[N8nRemi
         )
         for task, titre in rows
     ]
-

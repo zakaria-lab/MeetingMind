@@ -9,9 +9,9 @@ un deuxième lancement du même traitement. Après un redémarrage de l'API, plu
 rien n'est en cours : la route de reprise permet de relancer.
 """
 
-from concurrent.futures import ThreadPoolExecutor
 import logging
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Callable
 
 logger = logging.getLogger(__name__)

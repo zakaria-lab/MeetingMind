@@ -1,8 +1,8 @@
 """Tests du calcul de WER de scripts/whisper_benchmark.py (bibliothèque standard seule)."""
 
 import importlib.util
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -16,7 +16,12 @@ spec.loader.exec_module(bench)  # n'importe pas faster-whisper (imports différ�
 def test_normalize_lowercase_punctuation_and_elisions() -> None:
     """Minuscules, ponctuation retirée, accents gardés, élisions séparées."""
     assert bench.normalize_text("Bonjour, l’équipe ! Est-ce prêt ?") == [
-        "bonjour", "l'", "équipe", "est", "ce", "prêt",
+        "bonjour",
+        "l'",
+        "équipe",
+        "est",
+        "ce",
+        "prêt",
     ]
 
 

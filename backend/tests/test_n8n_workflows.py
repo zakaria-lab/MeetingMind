@@ -58,7 +58,10 @@ def test_new_tasks_webhook_contract() -> None:
     assert webhook["authentication"] == "headerAuth"
 
     assert nodes["Mettre à jour l'événement"]["parameters"]["operation"] == "update"
-    assert "calendar_event_id" in nodes["Événement existant ?"]["parameters"]["conditions"]["conditions"][0]["leftValue"]
+    assert (
+        "calendar_event_id"
+        in nodes["Événement existant ?"]["parameters"]["conditions"]["conditions"][0]["leftValue"]
+    )
 
     callback = nodes["Retour de l'identifiant"]["parameters"]
     assert callback["method"] == "PATCH"

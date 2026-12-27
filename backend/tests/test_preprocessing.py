@@ -1,6 +1,7 @@
 """Tests unitaires du service de prétraitement des transcriptions."""
 
 from pathlib import Path
+
 import pytest
 
 from app.services.preprocessing import (
@@ -12,9 +13,7 @@ from app.services.preprocessing import (
     validate_transcript_import,
 )
 
-DATA_TRANSCRIPTS_DIR = (
-    Path(__file__).resolve().parent.parent.parent / "data" / "transcripts"
-)
+DATA_TRANSCRIPTS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "transcripts"
 
 
 # ==============================================================================
@@ -57,9 +56,7 @@ def test_clean_transcript_does_not_modify_any_word_on_dataset(index: int) -> Non
     original_words = original_text.split()
     cleaned_words = cleaned_text.split()
 
-    assert (
-        cleaned_words == original_words
-    ), f"Des mots ont été altérés dans {file_path.name}"
+    assert cleaned_words == original_words, f"Des mots ont été altérés dans {file_path.name}"
 
 
 # ==============================================================================
@@ -70,10 +67,7 @@ def test_clean_transcript_does_not_modify_any_word_on_dataset(index: int) -> Non
 def test_detect_speakers_empty() -> None:
     """Vérifie qu'aucun locuteur n'est détecté sur un texte vide ou sans réplique."""
     assert detect_speakers("") == []
-    assert (
-        detect_speakers("Ceci est un texte informatif sans aucun locuteur identifie.")
-        == []
-    )
+    assert detect_speakers("Ceci est un texte informatif sans aucun locuteur identifie.") == []
 
 
 def test_detect_speakers_single_line() -> None:
@@ -226,7 +220,9 @@ def test_validate_import_rejects_file_exceeding_max_size() -> None:
 
 def test_validate_import_rejects_invalid_utf8_encoding() -> None:
     """Vérifie le rejet d'un fichier qui n'est pas encodé en UTF-8 valide."""
-    invalid_utf8_bytes = b"Participant : Voil\xe0 les r\xe9sultats."  # Encodage Windows-1252 / Latin-1
+    invalid_utf8_bytes = (
+        b"Participant : Voil\xe0 les r\xe9sultats."  # Encodage Windows-1252 / Latin-1
+    )
     with pytest.raises(TranscriptValidationError) as exc:
         validate_transcript_import("latin1.txt", invalid_utf8_bytes)
     assert "UTF-8 valide" in str(exc.value)

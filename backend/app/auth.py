@@ -13,14 +13,14 @@ Vérification de la signature (documentation Supabase, *JWT Signing Keys*) :
 - secret historique HS256 seulement s'il est configuré (compatibilité).
 """
 
-from functools import lru_cache
 import logging
-from typing import Any, Optional, Protocol
 import uuid
+from functools import lru_cache
+from typing import Any, Optional, Protocol
 
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-import jwt
 
 from app.config import settings
 
@@ -129,9 +129,7 @@ def check_auth_settings() -> None:
         RuntimeError: Si ``AUTH_ENABLED`` est vrai et ``SUPABASE_URL`` vide.
     """
     if settings.AUTH_ENABLED and not settings.SUPABASE_URL:
-        raise RuntimeError(
-            "AUTH_ENABLED=true exige SUPABASE_URL (ex. https://<ref>.supabase.co)."
-        )
+        raise RuntimeError("AUTH_ENABLED=true exige SUPABASE_URL (ex. https://<ref>.supabase.co).")
 
 
 @lru_cache(maxsize=1)

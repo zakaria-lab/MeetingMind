@@ -1,9 +1,9 @@
 """Service de normalisation des échéances textuelles en dates calendaires."""
 
 import calendar
-from datetime import date, datetime, timedelta
 import logging
 import re
+from datetime import date, datetime, timedelta
 from typing import Optional
 
 import dateparser

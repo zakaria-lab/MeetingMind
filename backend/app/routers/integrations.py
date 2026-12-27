@@ -1,7 +1,7 @@
 """État des intégrations, pour l'interface (écran Paramètres, suivi des envois)."""
 
-from typing import Optional
 import uuid
+from typing import Optional
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel

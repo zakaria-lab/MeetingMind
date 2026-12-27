@@ -1,10 +1,10 @@
 """Tests unitaires du service de normalisation des échéances textuelles."""
 
 from datetime import date
+
 import pytest
 
 from app.services.dates import normalize_deadline
-
 
 MEETING_REF_DATE = date(2026, 11, 17)  # Mardi 17 novembre 2026
 
@@ -12,18 +12,9 @@ MEETING_REF_DATE = date(2026, 11, 17)  # Mardi 17 novembre 2026
 def test_normalize_real_world_phrases() -> None:
     """Vérifie la normalisation exacte des formulations réelles exigées par les spécifications."""
     # Dates absolues avec préfixes français usuels
-    assert (
-        normalize_deadline("pour le 15 décembre 2026", MEETING_REF_DATE)
-        == date(2026, 12, 15)
-    )
-    assert (
-        normalize_deadline("d'ici le 20 décembre 2026", MEETING_REF_DATE)
-        == date(2026, 12, 20)
-    )
-    assert (
-        normalize_deadline("d'ici le 10 janvier 2027", MEETING_REF_DATE)
-        == date(2027, 1, 10)
-    )
+    assert normalize_deadline("pour le 15 décembre 2026", MEETING_REF_DATE) == date(2026, 12, 15)
+    assert normalize_deadline("d'ici le 20 décembre 2026", MEETING_REF_DATE) == date(2026, 12, 20)
+    assert normalize_deadline("d'ici le 10 janvier 2027", MEETING_REF_DATE) == date(2027, 1, 10)
 
 
 def test_normalize_relative_friday_next() -> None:

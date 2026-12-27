@@ -13,19 +13,25 @@ from pathlib import Path
 from typing import Callable, Generator
 
 import pytest
-from alembic import command
 from alembic.config import Config
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
+from alembic import command
 from app.config import settings
 from app.db import build_engine
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 APP_TABLES = (
-    "transcript_segments", "recordings", "discussion_points", "open_points",
-    "tasks", "decisions", "meetings", "contacts",
+    "transcript_segments",
+    "recordings",
+    "discussion_points",
+    "open_points",
+    "tasks",
+    "decisions",
+    "meetings",
+    "contacts",
 )
 
 

@@ -1,7 +1,7 @@
 """Schémas Pydantic pour la validation des sorties LLM et les contrats d'API."""
 
-from datetime import date, datetime
 import re
+from datetime import date, datetime
 from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -75,9 +75,7 @@ class ExtractionResult(BaseModel):
     decisions: List[ExtractedDecision] = Field(
         ..., description="Liste des décisions formelles identifiées"
     )
-    taches: List[ExtractedTask] = Field(
-        ..., description="Liste des actions et tâches à accomplir"
-    )
+    taches: List[ExtractedTask] = Field(..., description="Liste des actions et tâches à accomplir")
     points_discutes: List[ExtractedDiscussionPoint] = Field(
         default_factory=list, description="Grands points discutés (v2)"
     )

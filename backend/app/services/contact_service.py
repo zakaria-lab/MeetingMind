@@ -1,7 +1,7 @@
 """Service de l'annuaire des contacts (nom du responsable -> e-mail)."""
 
-from typing import List, Optional
 import uuid
+from typing import List, Optional
 
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -28,9 +28,7 @@ def list_contacts(db: Session, owner_id: Optional[uuid.UUID]) -> List[Contact]:
     return _scoped(db, owner_id).order_by(func.lower(Contact.nom), Contact.id).all()
 
 
-def get_contact(
-    db: Session, contact_id: int, owner_id: Optional[uuid.UUID]
-) -> Optional[Contact]:
+def get_contact(db: Session, contact_id: int, owner_id: Optional[uuid.UUID]) -> Optional[Contact]:
     """Retourne un contact du propriétaire, ou None."""
     return _scoped(db, owner_id).filter(Contact.id == contact_id).first()
 
@@ -41,16 +39,12 @@ def _commit_or_duplicate(db: Session, contact: Contact) -> Contact:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        raise DuplicateContactError(
-            f"Un contact nommé « {contact.nom} » existe déjà."
-        ) from exc
+        raise DuplicateContactError(f"Un contact nommé « {contact.nom} » existe déjà.") from exc
     db.refresh(contact)
     return contact
 
 
-def create_contact(
-    db: Session, data: ContactCreate, owner_id: Optional[uuid.UUID]
-) -> Contact:
+def create_contact(db: Session, data: ContactCreate, owner_id: Optional[uuid.UUID]) -> Contact:
     """Crée un contact pour le propriétaire.
 
     Raises:

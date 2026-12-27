@@ -1,8 +1,8 @@
 """Services de prétraitement, validation et découpage des transcriptions de réunion."""
 
 import logging
-from pathlib import Path
 import re
+from pathlib import Path
 from typing import List
 
 logger = logging.getLogger(__name__)

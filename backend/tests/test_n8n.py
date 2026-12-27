@@ -5,14 +5,14 @@ de l'identifiant d'événement, secret invalide refusé, absence de transcriptio
 contacts, rappels quotidiens.
 """
 
-from datetime import date, timedelta
 import json
-from typing import Callable, Iterator, List, Optional
 import uuid
+from datetime import date, timedelta
+from typing import Callable, Iterator, List, Optional
 
-from fastapi.testclient import TestClient
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 
 from app.auth import get_current_owner_id
 from app.db import get_db, get_session_factory
@@ -156,7 +156,11 @@ def test_validate_sends_expected_payload(client: TestClient, fake_n8n: FakeN8n) 
     assert request.headers["X-MeetingMind-Secret"] == SECRET
     body = fake_n8n.last_json
     assert body["evenement"] == "reunion_validee"
-    assert body["reunion"] == {"id": meeting_id, "titre": "Comité budget", "date_reunion": "2026-12-01"}
+    assert body["reunion"] == {
+        "id": meeting_id,
+        "titre": "Comité budget",
+        "date_reunion": "2026-12-01",
+    }
     first, second = body["taches"]
     assert first["responsable"] == "Bob"
     assert first["responsable_email"] == "bob+test@gmail.com"  # casse ignorée
@@ -164,8 +168,14 @@ def test_validate_sends_expected_payload(client: TestClient, fake_n8n: FakeN8n) 
     assert first["echeance_texte"] == "d'ici le 15 décembre"
     assert first["calendar_event_id"] is None
     assert set(first) == {
-        "id", "description", "responsable", "responsable_email",
-        "echeance_date", "echeance_texte", "statut", "calendar_event_id",
+        "id",
+        "description",
+        "responsable",
+        "responsable_email",
+        "echeance_date",
+        "echeance_texte",
+        "statut",
+        "calendar_event_id",
     }
     assert second["responsable_email"] is None  # inconnu de l'annuaire : jamais deviné
     assert second["echeance_date"] is None
@@ -315,7 +325,8 @@ def test_calendar_callback_stores_event_id(client: TestClient, fake_n8n: FakeN8n
 
 
 @pytest.mark.parametrize(
-    "headers", [{}, _secret_headers("mauvais-secret"), _secret_headers("")],
+    "headers",
+    [{}, _secret_headers("mauvais-secret"), _secret_headers("")],
     ids=["absent", "faux", "vide"],
 )
 def test_calendar_callback_rejects_invalid_secret(client: TestClient, headers: dict) -> None:
@@ -337,7 +348,9 @@ def test_calendar_callback_rejects_invalid_secret(client: TestClient, headers: d
         session.close()
 
 
-def test_calendar_callback_refused_when_secret_not_configured(client: TestClient, monkeypatch) -> None:
+def test_calendar_callback_refused_when_secret_not_configured(
+    client: TestClient, monkeypatch
+) -> None:
     """Sans secret configuré côté backend, la route refuse tout (401)."""
     monkeypatch.setattr(n8n_service.settings, "N8N_SHARED_SECRET", "")
     response = client.patch(
@@ -396,7 +409,9 @@ def test_reminder_tasks_lists_open_tasks_with_deadline(client: TestClient) -> No
 
 def test_contact_crud(client: TestClient) -> None:
     """Création (normalisée), lecture triée, modification et suppression d'un contact."""
-    created = client.post("/contacts", json={"nom": "  Alice   Durand ", "email": " Alice@Example.COM "})
+    created = client.post(
+        "/contacts", json={"nom": "  Alice   Durand ", "email": " Alice@Example.COM "}
+    )
     assert created.status_code == 201
     contact = created.json()
     assert contact["nom"] == "Alice Durand"
@@ -416,12 +431,16 @@ def test_contact_crud(client: TestClient) -> None:
 
 def test_contact_name_is_unique_ignoring_case(client: TestClient) -> None:
     """Deux contacts « Bob » et « bob » : le second est refusé (409)."""
-    assert client.post("/contacts", json={"nom": "Bob", "email": "a@example.com"}).status_code == 201
+    assert (
+        client.post("/contacts", json={"nom": "Bob", "email": "a@example.com"}).status_code == 201
+    )
     response = client.post("/contacts", json={"nom": "bob", "email": "b@example.com"})
     assert response.status_code == 409
 
 
-@pytest.mark.parametrize("payload", [{"nom": "Bob", "email": "pas-un-email"}, {"nom": "   ", "email": "a@b.co"}])
+@pytest.mark.parametrize(
+    "payload", [{"nom": "Bob", "email": "pas-un-email"}, {"nom": "   ", "email": "a@b.co"}]
+)
 def test_contact_invalid_input(client: TestClient, payload: dict) -> None:
     """E-mail mal formé ou nom vide : 422."""
     assert client.post("/contacts", json=payload).status_code == 422
@@ -435,10 +454,15 @@ def test_contacts_are_isolated_by_owner(client: TestClient, owner: dict) -> None
     owner["id"] = uuid.UUID("22222222-2222-4222-8222-222222222222")
     assert client.get("/contacts").json() == []
     assert client.patch(f"/contacts/{created['id']}", json={"email": "x@y.zz"}).status_code == 404
-    assert client.post("/contacts", json={"nom": "Bob", "email": "bob-b@example.com"}).status_code == 201
+    assert (
+        client.post("/contacts", json={"nom": "Bob", "email": "bob-b@example.com"}).status_code
+        == 201
+    )
 
 
-def test_payload_uses_owner_contacts_only(client: TestClient, fake_n8n: FakeN8n, owner: dict) -> None:
+def test_payload_uses_owner_contacts_only(
+    client: TestClient, fake_n8n: FakeN8n, owner: dict
+) -> None:
     """L'e-mail du responsable vient de l'annuaire du propriétaire de la réunion, pas d'un autre."""
     user_a = uuid.UUID("11111111-1111-4111-8111-111111111111")
     owner["id"] = user_a

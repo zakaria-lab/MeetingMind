@@ -10,12 +10,12 @@
 Aucun audio n'est envoyé à un service externe.
 """
 
+import logging
+import threading
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from functools import lru_cache
-import logging
 from pathlib import Path
-import threading
 from typing import Any, Optional, Sequence
 
 from app.config import resolve_project_path, settings
@@ -85,7 +85,12 @@ class FasterWhisperTranscriber(Transcriber):
                         "faster-whisper n'est pas installé (pip install -r requirements.txt)."
                     ) from exc
                 reference = self._model_reference()
-                logger.info("Chargement du modèle Whisper %s (%s, %s)", reference, self._device, self._compute_type)
+                logger.info(
+                    "Chargement du modèle Whisper %s (%s, %s)",
+                    reference,
+                    self._device,
+                    self._compute_type,
+                )
                 try:
                     self._model = WhisperModel(
                         reference,
@@ -158,7 +163,9 @@ def _configured_transcriber() -> Transcriber:
     if settings.TRANSCRIBER == "mock":
         return MockTranscriber()
     if settings.TRANSCRIBER != "faster_whisper":
-        raise ValueError(f"TRANSCRIBER inconnu : {settings.TRANSCRIBER!r} (faster_whisper ou mock).")
+        raise ValueError(
+            f"TRANSCRIBER inconnu : {settings.TRANSCRIBER!r} (faster_whisper ou mock)."
+        )
     return FasterWhisperTranscriber(
         model=settings.WHISPER_MODEL,
         device=settings.WHISPER_DEVICE,

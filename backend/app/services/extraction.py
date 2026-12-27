@@ -1,10 +1,10 @@
 """Pipeline d'extraction structurée des comptes rendus de réunions par LLM."""
 
-from datetime import date
 import json
 import logging
-from pathlib import Path
 import re
+from datetime import date
+from pathlib import Path
 from typing import List, Optional
 
 from pydantic import ValidationError
@@ -21,9 +21,7 @@ from app.services.preprocessing import detect_speakers, split_into_chunks
 
 logger = logging.getLogger(__name__)
 
-PROMPT_TEMPLATE_PATH = (
-    Path(__file__).resolve().parent.parent / "prompts" / "extraction_v3.md"
-)
+PROMPT_TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "prompts" / "extraction_v3.md"
 
 # Seuil par défaut pour découper en chunks les transcriptions longues
 DEFAULT_MAX_CHUNK_CHARS = 3500
@@ -159,9 +157,7 @@ def _extract_single_chunk(
     )
 
 
-def _generate_global_summary(
-    partial_summaries: List[str], llm_client: LLMClient
-) -> str:
+def _generate_global_summary(partial_summaries: List[str], llm_client: LLMClient) -> str:
     """Synthétise plusieurs résumés partiels en un résumé global en une seconde passe."""
     if not partial_summaries:
         return ""
