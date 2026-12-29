@@ -145,10 +145,15 @@ jobs:
           MLFLOW_TRACKING_USERNAME: ${{ vars.MLFLOW_TRACKING_USERNAME }}
           MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
         run: |
+          # Espaces, retours à la ligne et barre finale copiés par erreur dans la variable : retirés.
+          MLFLOW_TRACKING_URI=$(printf '%s' "$MLFLOW_TRACKING_URI" | tr -d '[:space:]'); MLFLOW_TRACKING_URI=${MLFLOW_TRACKING_URI%/}
+          MLFLOW_TRACKING_USERNAME=$(printf '%s' "$MLFLOW_TRACKING_USERNAME" | tr -d '[:space:]')
+          export MLFLOW_TRACKING_URI MLFLOW_TRACKING_USERNAME
           case "$MLFLOW_TRACKING_URI" in
             http*)
-              if ! curl --fail --silent --max-time 30 --retry 4 --retry-all-errors --retry-delay 15 -o /dev/null "$MLFLOW_TRACKING_URI/health"; then
-                echo "::warning title=MLflow hébergé injoignable::Repli sur la base SQLite locale (artefact mlflow-reports)."
+              RC=0; curl --fail --silent --show-error --max-time 30 --retry 4 --retry-all-errors --retry-delay 15 -o /dev/null "$MLFLOW_TRACKING_URI/health" || RC=$?
+              if [ "$RC" != "0" ]; then
+                echo "::warning title=MLflow hébergé injoignable::curl code $RC sur ${MLFLOW_TRACKING_URI}/health. Repli sur la base SQLite locale (artefact mlflow-reports)."
                 MLFLOW_TRACKING_URI="sqlite:///mlflow.db"
               fi
               ;;
@@ -319,6 +324,7 @@ jobs:
       - name: Tests de fumée
         env:
           APP_URL: ${{ vars.AZURE_WEBAPP_URL }}
+          MLFLOW_URL: ${{ vars.MLFLOW_TRACKING_URI }}
         run: |
           curl --fail --silent --retry 30 --retry-all-errors --retry-delay 20 "$APP_URL/health"
           curl --fail --silent --retry 10 --retry-all-errors --retry-delay 10 "${{ vars.AZURE_FRONTEND_URL }}/" | grep -q "<div id=\"root\">"
@@ -340,12 +346,13 @@ jobs:
           # MLflow hébergé : en ligne, et fermé sans identifiants.
           # Injoignable : avertissement seulement (MLflow ne sert pas l'application).
           # Joignable : il doit refuser l'accès sans identifiants (401), sinon échec.
-          if [ -n "${{ vars.MLFLOW_TRACKING_URI }}" ]; then
-            if curl --fail --silent --max-time 30 --retry 6 --retry-all-errors --retry-delay 15 -o /dev/null "${{ vars.MLFLOW_TRACKING_URI }}/health"; then
-              CODE=$(curl -s -o /dev/null -w "%{http_code}" "${{ vars.MLFLOW_TRACKING_URI }}/")
+          MLFLOW_URL=$(printf '%s' "$MLFLOW_URL" | tr -d '[:space:]'); MLFLOW_URL=${MLFLOW_URL%/}
+          if [ -n "$MLFLOW_URL" ]; then
+            if curl --fail --silent --show-error --max-time 30 --retry 6 --retry-all-errors --retry-delay 15 -o /dev/null "$MLFLOW_URL/health"; then
+              CODE=$(curl -s -o /dev/null -w "%{http_code}" "$MLFLOW_URL/")
               echo "MLflow sans identifiants : $CODE"
               test "$CODE" = "401"
             else
-              echo "::warning title=MLflow hébergé injoignable::Le déploiement de l'application n'est pas bloqué."
+              echo "::warning title=MLflow hébergé injoignable::Le déploiement de l'application n'est pas bloqué (${MLFLOW_URL}/health)."
             fi
           fi
