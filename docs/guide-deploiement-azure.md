@@ -108,7 +108,7 @@ flowchart LR
 | Suivi des modèles | **MLflow** (base SQLite en artefact dans la CI, interface en local) | Comme le TP |
 | Supervision | **Prometheus + Grafana en Docker sur votre machine**, qui collectent l'URL Azure | Comme le TP, gratuit |
 | n8n | **Azure App Service (conteneur `n8nio/n8n:2.22.6`)** sur le même plan B1 que l'API | Décidé le 2026-12-29 : aucun coût en plus, Always On pour les rappels, voir `n8n/README.md` |
-| MLflow (en ligne) | **Azure App Service (conteneur `ghcr.io/mlflow/mlflow:v3.19.0`)** sur le même plan B1 | Décidé le 2026-12-29 : la CI y écrit sur `main`, connexion obligatoire ; voir § « MLflow hébergé » |
+| MLflow (en ligne) | **Azure App Service (conteneur `ghcr.io/mlflow/mlflow:v3.19.0`)** sur un plan B1 dédié (`plan-meetingmind-mlflow`) | Décidé le 2026-12-29, plan dédié le 2026-12-30 (la mémoire du plan partagé saturait) : la CI y écrit sur `main`, connexion obligatoire ; voir § « MLflow hébergé » |
 
 ---
 
@@ -1081,3 +1081,9 @@ Panneaux conseillés (requêtes PromQL) :
   3. Relancer le pipeline : le job « champion » écrit dans MLflow hébergé, les tests de fumée vérifient
      `/health` (200) et la page d'accueil sans identifiants (401).
 - Sans la variable `MLFLOW_TRACKING_URI`, la CI garde la base SQLite en artefact, comme avant.
+- MLflow injoignable : la CI se replie sur la base SQLite avec un avertissement, et le déploiement continue.
+- Plan dédié `plan-meetingmind-mlflow` (B1). Avec MLflow sur le plan de l'API, la mémoire était saturée
+  (n8n ne répondait plus). Réglages qui gardent MLflow à environ 0,4 Go : 1 worker,
+  `MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false` et `MLFLOW_SERVER_JOB_ENABLE_PERIODIC_TASKS=false`.
+- Pour économiser le crédit en dehors des démonstrations : `az webapp stop -g rg-meetingmind -n meetingmind-mlflow-clkjv`.
+  Seul un changement de niveau du plan arrête la facturation : un plan B1 est facturé même quand l'application est arrêtée.

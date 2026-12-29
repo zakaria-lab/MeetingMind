@@ -35,14 +35,18 @@ def _az() -> str:
     return shutil.which("az") or r"C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd"
 
 
-def _rest(arguments: list[str]) -> None:
-    subprocess.run([_az(), "rest", "--output", "none", *arguments], check=True)
+def _rest(arguments: list[str], verifier: bool = True) -> int:
+    resultat = subprocess.run([_az(), "rest", "--output", "none", *arguments], check=verifier)
+    return resultat.returncode
 
 
 def deposer_script() -> None:
-    """Crée le dossier puis écrit le script sur /home par l'API de fichiers Kudu."""
+    """Crée le dossier (s'il existe déjà, Kudu répond 409 : ignoré) puis écrit le script."""
     dossier = CHEMIN_DISTANT.rsplit("/", 1)[0]
-    _rest(["--method", "put", "--url", f"{KUDU}/{dossier}/", "--resource", RESSOURCE_ARM])
+    _rest(
+        ["--method", "put", "--url", f"{KUDU}/{dossier}/", "--resource", RESSOURCE_ARM],
+        verifier=False,
+    )
     with tempfile.NamedTemporaryFile("wb", suffix=".sh", delete=False) as f:
         f.write(contenu_du_script())
     try:

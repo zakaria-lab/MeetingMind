@@ -136,14 +136,23 @@ jobs:
       - run: pip install -r mlops/requirements.txt
       - name: Tests des règles de sélection
         run: python -m pytest -v mlops/tests
-      # Sur main : MLflow hébergé sur Azure (suivi en direct). Pull request ou variable
-      # absente : base SQLite locale, publiée en artefact (mlflow-reports).
+      # Sur main : MLflow hébergé sur Azure (suivi en direct). Pull request, variable
+      # absente ou serveur injoignable : base SQLite locale, publiée en artefact
+      # (mlflow-reports), avec un avertissement visible ; le déploiement continue.
       - name: Porte de validation et alias « champion »
         env:
           MLFLOW_TRACKING_URI: ${{ github.event_name != 'pull_request' && vars.MLFLOW_TRACKING_URI || 'sqlite:///mlflow.db' }}
           MLFLOW_TRACKING_USERNAME: ${{ vars.MLFLOW_TRACKING_USERNAME }}
           MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
         run: |
+          case "$MLFLOW_TRACKING_URI" in
+            http*)
+              if ! curl --fail --silent --max-time 30 --retry 4 --retry-all-errors --retry-delay 15 -o /dev/null "$MLFLOW_TRACKING_URI/health"; then
+                echo "::warning title=MLflow hébergé injoignable::Repli sur la base SQLite locale (artefact mlflow-reports)."
+                MLFLOW_TRACKING_URI="sqlite:///mlflow.db"
+              fi
+              ;;
+          esac
           echo "Suivi MLflow : $MLFLOW_TRACKING_URI"
           python mlops/select_champion.py --seuil-f1 ${{ vars.SEUIL_F1 || '0.90' }} --tracking-uri "$MLFLOW_TRACKING_URI" --sortie champion.json
       - uses: actions/upload-artifact@v4
@@ -329,9 +338,14 @@ jobs:
           echo "GET /n8n/tasks avec un faux secret : $CODE"
           test "$CODE" = "401"
           # MLflow hébergé : en ligne, et fermé sans identifiants.
+          # Injoignable : avertissement seulement (MLflow ne sert pas l'application).
+          # Joignable : il doit refuser l'accès sans identifiants (401), sinon échec.
           if [ -n "${{ vars.MLFLOW_TRACKING_URI }}" ]; then
-            curl --fail --silent --retry 10 --retry-all-errors --retry-delay 15 "${{ vars.MLFLOW_TRACKING_URI }}/health"
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" "${{ vars.MLFLOW_TRACKING_URI }}/")
-            echo "MLflow sans identifiants : $CODE"
-            test "$CODE" = "401"
+            if curl --fail --silent --max-time 30 --retry 6 --retry-all-errors --retry-delay 15 -o /dev/null "${{ vars.MLFLOW_TRACKING_URI }}/health"; then
+              CODE=$(curl -s -o /dev/null -w "%{http_code}" "${{ vars.MLFLOW_TRACKING_URI }}/")
+              echo "MLflow sans identifiants : $CODE"
+              test "$CODE" = "401"
+            else
+              echo "::warning title=MLflow hébergé injoignable::Le déploiement de l'application n'est pas bloqué."
+            fi
           fi

@@ -193,8 +193,8 @@ est conservé. La portée reste la même : ce dépôt, environnement `production
 ### 2026-12-29 : MLflow hébergé sur Azure, alimenté en direct par la CI
 
 - **Décision (choix de l'utilisateur)** : serveur MLflow dans une web app conteneur
-  `meetingmind-mlflow-clkjv` (image officielle `ghcr.io/mlflow/mlflow:v3.19.0`) sur le plan
-  `plan-meetingmind` (4e application, aucun coût en plus). Le job « champion » y écrit sur `main` :
+  `meetingmind-mlflow-clkjv` (image officielle `ghcr.io/mlflow/mlflow:v3.19.0`) sur un plan
+  dédié `plan-meetingmind-mlflow` (B1, voir l'entrée « MLflow sur son propre plan » ci-dessous). Le job « champion » y écrit sur `main` :
   pendant la soutenance, un run relancé apparaît en direct dans MLflow (runs, versions, alias `champion`).
 - **Pourquoi** : la base SQLite publiée en artefact ne se consulte qu'après téléchargement ; le jury
   doit voir le registre à jour en ligne. Écarté : DagsHub (compte externe en plus).
@@ -204,8 +204,8 @@ est conservé. La portée reste la même : ce dépôt, environnement `production
   démarrer sans lui. Clé CSRF aléatoire (`MLFLOW_FLASK_SERVER_SECRET_KEY`), jamais affichée.
   `--allowed-hosts` limité au nom de l'application. HTTPS seul, TLS 1.2, FTP désactivé.
 - **Dépendance** : `Flask-WTF<2` installé au démarrage du conteneur, en paquets binaires seulement
-  (`--only-binary :all:`, aucun script d'installation exécuté ; exigé par la Quality Gate, règle `shell:S8541`) (exigé par l'authentification de
-  MLflow 3.19, absent de l'image officielle). `mlops/requirements.txt` épinglé sur `mlflow==3.19.0`
+  (`--only-binary :all:`, aucun script d'installation exécuté ; exigé par la Quality Gate, règle
+  `shell:S8541`). Flask-WTF est exigé par l'authentification de MLflow 3.19 et absent de l'image officielle. `mlops/requirements.txt` épinglé sur `mlflow==3.19.0`
   pour que le client de la CI ait la même version que le serveur.
 - **Pull requests** : base SQLite locale (artefact `mlflow-reports`), pour ne jamais déplacer l'alias
   `champion` sans déploiement. Chaque run porte les tags `origine`, `commit`, `branche`, `run_github`.
@@ -217,6 +217,27 @@ est conservé. La portée reste la même : ce dépôt, environnement `production
 - **Premier démarrage lent** (environ 10 minutes : installation de Flask-WTF et création des bases
   SQLite sur le stockage réseau). `WEBSITES_CONTAINER_START_TIME_LIMIT=600`.
 - **Limites** : SQLite sur le stockage réseau de l'App Service (faible volume : deux runs par
-  pipeline) ; mémoire du B1 partagée par 4 applications (MLflow limité à 2 workers). Le mot de passe
+  pipeline). Le mot de passe
   administrateur n'est lu qu'à la création de la base d'authentification : pour le changer ensuite,
   passer par l'API d'administration de MLflow.
+
+### 2026-12-30 : MLflow sur son propre plan B1, en configuration légère
+
+- **Constat** : avec MLflow sur le plan partagé, la mémoire du plan est montée à 97 % et le
+  processeur à 100 %. n8n et la console d'administration ne répondaient plus, et le job « champion »
+  échouait. Mesure locale (Docker, 1 processeur) : MLflow 3.19 occupe **2,1 Go** avec 2 workers et
+  1,85 Go avec 1 worker. Tout vient des exécuteurs de tâches GenAI lancés par défaut. Sans eux
+  (`MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false`, `MLFLOW_SERVER_JOB_ENABLE_PERIODIC_TASKS=false`) et
+  avec 1 worker : **0,4 Go**, sélection complète du champion réussie.
+- **Décision (choix de l'utilisateur)** : MLflow déplacé sur un plan dédié `plan-meetingmind-mlflow`
+  (B1 Linux, Spain Central, environ 13 $ par mois sur le crédit Azure for Students). L'API, l'interface
+  et n8n restent sur `plan-meetingmind`, revenu à son niveau habituel (82 % de mémoire, 18 % de
+  processeur). En plus : 1 worker et exécuteurs de tâches désactivés.
+- **Écarté** : DagsHub (gratuit, mais compte externe et données hors d'Azure), MLflow sur le PC avec
+  un tunnel (PC allumé pendant la soutenance).
+- **CI** : si MLflow hébergé ne répond pas sur `/health`, le job « champion » se replie sur la base
+  SQLite locale (artefact `mlflow-reports`) avec un avertissement visible, et le déploiement continue.
+  Le test de fumée ne fait qu'avertir quand MLflow est injoignable. S'il répond, il doit refuser
+  l'accès sans identifiants (401), sinon le déploiement échoue.
+- **Correction** : le mot de passe administrateur avait été ajouté sur l'API. Il a été déplacé sur
+  l'application MLflow sans être affiché, puis retiré de l'API.

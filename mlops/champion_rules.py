@@ -6,8 +6,8 @@ de référence pour le transcripteur). Ce module contient uniquement les règles
 pour qu'elles soient testables sans MLflow.
 """
 
-from dataclasses import dataclass
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any, Optional
 
 
