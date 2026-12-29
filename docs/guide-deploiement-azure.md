@@ -107,7 +107,7 @@ flowchart LR
 | Base de données | **Supabase PostgreSQL** (déjà décidé) | Pooler en mode session, `sslmode=require` (voir `docs/DECISIONS.md`) |
 | Suivi des modèles | **MLflow** (base SQLite en artefact dans la CI, interface en local) | Comme le TP |
 | Supervision | **Prometheus + Grafana en Docker sur votre machine**, qui collectent l'URL Azure | Comme le TP, gratuit |
-| n8n | **Reste en local** (décision du projet) | Voir le § 15 : dégradation propre côté Azure |
+| n8n | **Azure App Service (conteneur `n8nio/n8n:2.22.6`)** sur le même plan B1 que l'API | Décidé le 2026-12-29 : aucun coût en plus, Always On pour les rappels, voir `n8n/README.md` |
 
 ---
 
@@ -1032,10 +1032,11 @@ Panneaux conseillés (requêtes PromQL) :
 - Static Web Apps *Free* et Supabase *Free* : gratuits, avec des limites.
 - Une **alerte de budget** se crée dans *Cost Management* → *Budgets*.
 
-### n8n reste en local
-- Une API sur Azure **ne peut pas joindre** `http://localhost:5678` sur votre machine. Avec `N8N_WEBHOOK_URL` vide, l'intégration est désactivée proprement : la validation fonctionne, sans envoi.
-- Pour une démonstration du calendrier, gardez le parcours n8n **en local**, avec l'API locale. Alternative : un tunnel (Cloudflare Tunnel, ngrok) qui expose le webhook n8n local, mais ce choix est à décider en équipe.
-- Héberger n8n sur Azure serait un autre choix d'hébergement, à décider explicitement.
+### n8n sur Azure
+- n8n est hébergé dans la web app `meetingmind-n8n-clkjv`, sur le plan `plan-meetingmind` (le plan est facturé, pas les applications : aucun coût en plus).
+- Une API sur Azure **ne peut pas joindre** `http://localhost:5678` sur votre machine : on associe l'API Azure au n8n Azure. Avec `N8N_WEBHOOK_URL` vide, l'intégration est désactivée proprement : la validation fonctionne, sans envoi.
+- Secours : `scripts/demo-n8n-tunnel.ps1` relie l'API Azure au n8n local par un tunnel Cloudflare.
+- Mise en route (compte propriétaire, URI de redirection Google, credentials, variables de l'API) : `n8n/README.md`, section « Instance hébergée sur Azure ».
 
 ### Whisper sur Azure : décision à prendre en équipe
 - **Option A**, conseillée pour la soutenance : `TRANSCRIBER=mock` sur Azure. La fonctionnalité d'enregistrement réelle se montre **en local**.

@@ -156,3 +156,22 @@ La connexion OIDC du job de déploiement échouait (`AADSTS700213`) : GitHub pr�
 avec identifiants immuables (`repo:zakaria-lab@73137187/MeetingMind@1509080747:environment:production`).
 Ajout de l'identifiant fédéré `github-production-ids` avec ce sujet sur `id-github-meetingmind` ; l'ancien
 est conservé. La portée reste la même : ce dépôt, environnement `production` uniquement.
+
+### 2026-12-29 : n8n hébergé sur Azure App Service
+
+- **Décision (choix de l'utilisateur)** : n8n est hébergé dans une web app conteneur
+  `meetingmind-n8n-clkjv` (image `n8nio/n8n:2.22.6`, version figée) sur le plan `plan-meetingmind`
+  déjà utilisé par l'API et l'interface. Elle remplace, pour l'API Azure, l'option B du 2026-12-27
+  (tunnel vers le n8n local), qui reste le secours. Le n8n local reste la cible du développement.
+- **Pourquoi** : la démonstration ne dépend plus du PC ; les rappels quotidiens de 8 h tournent
+  (Always On) ; un plan App Service est facturé au plan, pas à l'application : aucun coût en plus.
+- **Écarté** : Azure Container Apps (ressource de plus, une réplique toujours active pour le
+  déclencheur planifié).
+- **Configuration** : stockage persistant de l'App Service pour SQLite (`/home/n8n/.n8n`), clé de
+  chiffrement aléatoire générée au déploiement et jamais affichée, HTTPS seul, TLS 1.2, FTP désactivé,
+  télémétrie n8n désactivée, fuseau `Africa/Casablanca`, `MEETINGMIND_API_URL` = l'API Azure.
+- **Sécurité** : compte propriétaire n8n à créer immédiatement ; webhook et routes de retour toujours
+  protégés par `N8N_SHARED_SECRET` ; jamais de transcription envoyée.
+- **Limites** : mémoire B1 (1,75 Go) partagée par trois applications ; SQLite sur stockage réseau
+  (lent au premier démarrage). Pour un usage réel : n8n sur PostgreSQL.
+- La règle « n8n reste en local » de `CLAUDE.md` n'a pas été modifiée (fichier de l'utilisateur).

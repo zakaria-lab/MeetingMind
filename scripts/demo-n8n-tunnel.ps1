@@ -33,7 +33,7 @@ function Find-Tool([string]$Name, [string[]]$Candidates) {
     $cmd = Get-Command $Name -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
     foreach ($path in $Candidates) { if (Test-Path $path) { return $path } }
-    throw "$Name introuvable. Installez-le (voir n8n/README.md, section « Démonstration avec l'API Azure »)."
+    throw "$Name introuvable. Installez-le (voir n8n/README.md, section « Secours : tunnel Cloudflare »)."
 }
 
 $az = Find-Tool "az" @("C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd")

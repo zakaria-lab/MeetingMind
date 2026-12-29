@@ -1,6 +1,11 @@
 # Intégration n8n : MeetingMind AI
 
-n8n reste **en local** sur la machine (`npx n8n`, éditeur sur http://localhost:5678).
+n8n tourne de deux façons :
+
+- **hébergé sur Azure** (depuis le 2026-12-29), pour l'API Azure et les démonstrations :
+  `https://meetingmind-n8n-clkjv.azurewebsites.net` (voir « Instance hébergée sur Azure ») ;
+- **en local** pour le développement (`npx n8n`, éditeur sur http://localhost:5678), avec l'API locale.
+
 Deux workflows sont versionnés ici, sans aucun identifiant :
 
 | Fichier | Rôle |
@@ -9,15 +14,15 @@ Deux workflows sont versionnés ici, sans aucun identifiant :
 | `workflow-rappels-quotidiens.json` | Chaque jour à 8 h (Africa/Casablanca) : un seul e-mail récapitulatif des tâches en retard ou à échéance sous 3 jours. Aucun e-mail s'il n'y a rien à signaler. |
 | `build_workflows.py` | Génère les deux JSON. Modifier ce script puis le relancer plutôt que d'éditer les JSON. |
 
-## Contrainte : tout tourne en local
+## Contrainte : n8n et l'API doivent se joindre
 
 Un backend hébergé ne peut pas joindre un n8n qui tourne sur cette machine, et inversement.
-Pour les démonstrations, **le backend tourne aussi en local**. Si n8n est arrêté, la validation
+On associe donc **API Azure ↔ n8n Azure** et **API locale ↔ n8n local**. Si n8n est arrêté, la validation
 d'une réunion fonctionne quand même : le statut d'envoi passe à `echec`, et le bouton
 « Renvoyer vers n8n » (ou `POST /meetings/{id}/resend`) relance l'envoi.
 
-*Avec l'API hébergée sur Azure :* n8n reste local et un tunnel Cloudflare le rend joignable le
-temps d'une démonstration (voir « Démonstration avec l'API Azure » plus bas).
+*Solution de secours :* si l'instance Azure est indisponible, le n8n local peut être relié à l'API
+Azure par un tunnel Cloudflare (voir « Secours : tunnel Cloudflare » plus bas).
 
 ## Ce qui circule
 
@@ -114,10 +119,48 @@ Utiliser des adresses Gmail `+alias` (ex. `vous+bob@gmail.com`) pour les contact
 
 Remarque : chaque envoi (validation ou renvoi) renvoie aussi l'e-mail au responsable. L'agenda, lui, n'a pas de doublon.
 
-## Démonstration avec l'API Azure (tunnel Cloudflare)
+## Instance hébergée sur Azure
 
-L'API tourne sur Azure (`https://meetingmind-api-clkjv.azurewebsites.net`), n8n sur cette machine.
-Le script `scripts/demo-n8n-tunnel.ps1` relie les deux pour la durée de la démonstration :
+| Élément | Valeur |
+|---|---|
+| Web app | `meetingmind-n8n-clkjv` (groupe `rg-meetingmind`), même plan `plan-meetingmind` (B1 Linux) que l'API : **aucun coût en plus** |
+| Image | `n8nio/n8n:2.22.6` (version figée, identique au n8n local) |
+| Éditeur | `https://meetingmind-n8n-clkjv.azurewebsites.net` (HTTPS imposé, TLS 1.2 minimum, FTP désactivé) |
+| Webhook de production | `https://meetingmind-n8n-clkjv.azurewebsites.net/webhook/meetingmind` |
+| Données | SQLite dans `/home/n8n/.n8n`, sur le stockage persistant de l'App Service (`WEBSITES_ENABLE_APP_SERVICE_STORAGE=true`) : workflows et credentials survivent aux redémarrages |
+| Chiffrement des credentials | `N8N_ENCRYPTION_KEY` aléatoire, générée au déploiement, stockée seulement dans l'App Service (ne pas la changer : les credentials deviendraient illisibles) |
+| Always On | activé : le déclencheur des rappels de 8 h tourne même sans visite |
+| Variables | `MEETINGMIND_API_URL` = l'API Azure, `GENERIC_TIMEZONE`/`TZ` = `Africa/Casablanca`, `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`, télémétrie n8n désactivée |
+
+### Mise en route (étapes manuelles, une seule fois)
+
+1. **Créer le compte propriétaire tout de suite** : ouvrir l'éditeur, saisir e-mail et mot de passe.
+   Tant que ce compte n'existe pas, la première personne qui ouvre la page peut le créer.
+2. **Google Cloud Console** → *APIs et services* → *Identifiants* → le client OAuth utilisé par n8n →
+   *URI de redirection autorisés* : ajouter
+   `https://meetingmind-n8n-clkjv.azurewebsites.net/rest/oauth2-credential/callback`
+   (garder l'URI `localhost` pour le n8n local).
+3. Dans n8n hébergé : créer les trois credentials (§ 3 ci-dessus), importer les deux workflows (§ 4),
+   choisir les credentials dans chaque nœud, puis **activer** les deux workflows.
+   Dans « Configuration » (rappels), mettre l'adresse du récapitulatif.
+4. **API Azure** (portail → `meetingmind-api-clkjv` → *Variables d'environnement*) :
+   - `N8N_SHARED_SECRET` = la même valeur que le credential `MeetingMind - Secret` ;
+   - `N8N_WEBHOOK_URL` = `https://meetingmind-n8n-clkjv.azurewebsites.net/webhook/meetingmind`.
+
+   Ajouter le secret **avant ou en même temps** que l'URL : l'API refuse de démarrer avec une URL sans secret.
+5. Faire le test de bout en bout ci-dessus depuis `https://meetingmind-clkjv.azurewebsites.net`
+   (dans l'étape 4, remplacer `http://127.0.0.1:8000` par l'URL de l'API Azure, avec un jeton).
+
+Avant chaque démonstration : reconnecter les credentials Google si l'autorisation a expiré (mode Test,
+environ 7 jours), et vérifier que les deux workflows sont actifs.
+
+Limites : la mémoire du plan B1 (1,75 Go) est partagée par l'API, l'interface et n8n, ce qui suffit
+pour une démonstration. SQLite sur le stockage réseau de l'App Service est lent au premier démarrage
+(environ 1 minute pour créer la base) ; pour un usage réel, passer n8n sur PostgreSQL (`DB_TYPE=postgresdb`).
+
+## Secours : tunnel Cloudflare vers le n8n local
+
+Solution de secours si l'instance Azure n'est pas utilisable. Le script `scripts/demo-n8n-tunnel.ps1` relie les deux pour la durée de la démonstration :
 
 1. il lance n8n avec `MEETINGMIND_API_URL` = l'API Azure (retour des identifiants d'événements) ;
 2. il ouvre un tunnel Cloudflare rapide (`https://<aléatoire>.trycloudflare.com`, sans compte)
