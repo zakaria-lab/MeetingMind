@@ -7,6 +7,7 @@ pour qu'elles soient testables sans MLflow.
 """
 
 from dataclasses import dataclass
+from collections.abc import Mapping
 from typing import Any, Optional
 
 
@@ -88,3 +89,21 @@ def choisir_transcripteur(
         f"{champion['modele']} : WER {champion['wer']:.1%}, "
         f"facteur temps réel {champion['facteur_temps_reel']:.2f}",
     )
+
+
+def etiquettes_ci(environ: Mapping[str, str]) -> dict[str, str]:
+    """Étiquettes de traçabilité d'un run lancé par GitHub Actions (vide en local).
+
+    Elles relient chaque version du registre au commit et au run qui l'ont produite.
+    """
+    if not environ.get("GITHUB_ACTIONS"):
+        return {"origine": "local"}
+    serveur = environ.get("GITHUB_SERVER_URL", "https://github.com")
+    depot = environ.get("GITHUB_REPOSITORY", "")
+    numero = environ.get("GITHUB_RUN_ID", "")
+    return {
+        "origine": "github-actions",
+        "commit": environ.get("GITHUB_SHA", "")[:12],
+        "branche": environ.get("GITHUB_REF_NAME", ""),
+        "run_github": f"{serveur}/{depot}/actions/runs/{numero}" if depot and numero else "",
+    }

@@ -108,6 +108,7 @@ flowchart LR
 | Suivi des modèles | **MLflow** (base SQLite en artefact dans la CI, interface en local) | Comme le TP |
 | Supervision | **Prometheus + Grafana en Docker sur votre machine**, qui collectent l'URL Azure | Comme le TP, gratuit |
 | n8n | **Azure App Service (conteneur `n8nio/n8n:2.22.6`)** sur le même plan B1 que l'API | Décidé le 2026-12-29 : aucun coût en plus, Always On pour les rappels, voir `n8n/README.md` |
+| MLflow (en ligne) | **Azure App Service (conteneur `ghcr.io/mlflow/mlflow:v3.19.0`)** sur le même plan B1 | Décidé le 2026-12-29 : la CI y écrit sur `main`, connexion obligatoire ; voir § « MLflow hébergé » |
 
 ---
 
@@ -1064,3 +1065,19 @@ Panneaux conseillés (requêtes PromQL) :
 6. Ressources Azure et OIDC (§ 6 et § 7), puis le job `deploy`.
 7. Prometheus et Grafana (§ 12).
 8. Répétition de la démonstration (§ 13).
+
+### MLflow hébergé (suivi en direct)
+
+- Web app `meetingmind-mlflow-clkjv` : https://meetingmind-mlflow-clkjv.azurewebsites.net (identifiant et
+  mot de passe obligatoires, sauf `/health`).
+- Commande de démarrage : `mlops/serveur-mlflow.sh`, appliquée par `python mlops/deployer_serveur_mlflow.py`.
+- Mise en route (une seule fois, par l'utilisateur) :
+  1. App Service `meetingmind-mlflow-clkjv` → *Variables d'environnement* : `MLFLOW_ADMIN_PASSWORD` = un mot
+     de passe long choisi par l'équipe (l'identifiant est `meetingmind-admin`), puis redémarrer.
+  2. GitHub → *Settings → Secrets and variables → Actions* :
+     - **secret de dépôt** (onglet *Secrets*, pas l'environnement) `MLFLOW_TRACKING_PASSWORD` = le même mot de passe ;
+     - **variables** `MLFLOW_TRACKING_URI` = `https://meetingmind-mlflow-clkjv.azurewebsites.net` et
+       `MLFLOW_TRACKING_USERNAME` = `meetingmind-admin`.
+  3. Relancer le pipeline : le job « champion » écrit dans MLflow hébergé, les tests de fumée vérifient
+     `/health` (200) et la page d'accueil sans identifiants (401).
+- Sans la variable `MLFLOW_TRACKING_URI`, la CI garde la base SQLite en artefact, comme avant.

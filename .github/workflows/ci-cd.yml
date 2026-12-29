@@ -136,8 +136,16 @@ jobs:
       - run: pip install -r mlops/requirements.txt
       - name: Tests des règles de sélection
         run: python -m pytest -v mlops/tests
+      # Sur main : MLflow hébergé sur Azure (suivi en direct). Pull request ou variable
+      # absente : base SQLite locale, publiée en artefact (mlflow-reports).
       - name: Porte de validation et alias « champion »
-        run: python mlops/select_champion.py --seuil-f1 ${{ vars.SEUIL_F1 || '0.90' }} --sortie champion.json
+        env:
+          MLFLOW_TRACKING_URI: ${{ github.event_name != 'pull_request' && vars.MLFLOW_TRACKING_URI || 'sqlite:///mlflow.db' }}
+          MLFLOW_TRACKING_USERNAME: ${{ vars.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+        run: |
+          echo "Suivi MLflow : $MLFLOW_TRACKING_URI"
+          python mlops/select_champion.py --seuil-f1 ${{ vars.SEUIL_F1 || '0.90' }} --tracking-uri "$MLFLOW_TRACKING_URI" --sortie champion.json
       - uses: actions/upload-artifact@v4
         with:
           name: champion
@@ -320,3 +328,10 @@ jobs:
           CODE=$(curl -s -o /dev/null -w "%{http_code}" -H "X-MeetingMind-Secret: faux" "$APP_URL/n8n/tasks")
           echo "GET /n8n/tasks avec un faux secret : $CODE"
           test "$CODE" = "401"
+          # MLflow hébergé : en ligne, et fermé sans identifiants.
+          if [ -n "${{ vars.MLFLOW_TRACKING_URI }}" ]; then
+            curl --fail --silent --retry 10 --retry-all-errors --retry-delay 15 "${{ vars.MLFLOW_TRACKING_URI }}/health"
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" "${{ vars.MLFLOW_TRACKING_URI }}/")
+            echo "MLflow sans identifiants : $CODE"
+            test "$CODE" = "401"
+          fi

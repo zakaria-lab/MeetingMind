@@ -17,6 +17,7 @@ Usage :
 import argparse
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ from champion_rules import (  # noqa: E402 (après l'ajout du dossier au chemin)
     ValidationGateError,
     choisir_extracteur,
     choisir_transcripteur,
+    etiquettes_ci,
     score_extracteur,
 )
 
@@ -71,6 +73,7 @@ class Configuration(mlflow.pyfunc.PythonModel):
 
 def _enregistrer(nom_modele: str, params: dict[str, Any], metrics: dict[str, float]) -> str:
     """Journalise un run, enregistre le candidat et renvoie sa version dans le registre."""
+    mlflow.set_tags(etiquettes_ci(os.environ))
     mlflow.log_params(params)
     mlflow.log_metrics(metrics)
     info = mlflow.pyfunc.log_model(

@@ -189,3 +189,28 @@ est conservé. La portée reste la même : ce dépôt, environnement `production
   hébergé. Il remet maintenant la valeur d'avant la démonstration.
 - `CLAUDE.md` (fichier local, non versionné) mis à jour à la demande de l'utilisateur : la règle
   « n8n reste en local » devient « n8n hébergé sur Azure, local pour le développement ».
+
+### 2026-12-29 : MLflow hébergé sur Azure, alimenté en direct par la CI
+
+- **Décision (choix de l'utilisateur)** : serveur MLflow dans une web app conteneur
+  `meetingmind-mlflow-clkjv` (image officielle `ghcr.io/mlflow/mlflow:v3.19.0`) sur le plan
+  `plan-meetingmind` (4e application, aucun coût en plus). Le job « champion » y écrit sur `main` :
+  pendant la soutenance, un run relancé apparaît en direct dans MLflow (runs, versions, alias `champion`).
+- **Pourquoi** : la base SQLite publiée en artefact ne se consulte qu'après téléchargement ; le jury
+  doit voir le registre à jour en ligne. Écarté : DagsHub (compte externe en plus).
+- **Sécurité** : authentification intégrée de MLflow (`--app-name basic-auth`, permission par défaut
+  READ) ; mot de passe administrateur choisi par l'utilisateur, stocké seulement dans l'App Service
+  (`MLFLOW_ADMIN_PASSWORD`) et dans le secret GitHub `MLFLOW_TRACKING_PASSWORD` ; le serveur refuse de
+  démarrer sans lui. Clé CSRF aléatoire (`MLFLOW_FLASK_SERVER_SECRET_KEY`), jamais affichée.
+  `--allowed-hosts` limité au nom de l'application. HTTPS seul, TLS 1.2, FTP désactivé.
+- **Dépendance** : `Flask-WTF<2` installé au démarrage du conteneur (exigé par l'authentification de
+  MLflow 3.19, absent de l'image officielle). `mlops/requirements.txt` épinglé sur `mlflow==3.19.0`
+  pour que le client de la CI ait la même version que le serveur.
+- **Pull requests** : base SQLite locale (artefact `mlflow-reports`), pour ne jamais déplacer l'alias
+  `champion` sans déploiement. Chaque run porte les tags `origine`, `commit`, `branche`, `run_github`.
+- **Commande de démarrage** versionnée dans `mlops/serveur-mlflow.sh`, appliquée par
+  `mlops/deployer_serveur_mlflow.py` (`az rest`, sans problème de guillemets sous Windows).
+- **Limites** : SQLite sur le stockage réseau de l'App Service (faible volume : deux runs par
+  pipeline) ; mémoire du B1 partagée par 4 applications (MLflow limité à 2 workers). Le mot de passe
+  administrateur n'est lu qu'à la création de la base d'authentification : pour le changer ensuite,
+  passer par l'API d'administration de MLflow.

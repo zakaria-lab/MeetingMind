@@ -11,6 +11,7 @@ from champion_rules import (  # noqa: E402 (après l'ajout du dossier au chemin)
     ValidationGateError,
     choisir_extracteur,
     choisir_transcripteur,
+    etiquettes_ci,
 )
 
 
@@ -73,3 +74,26 @@ def test_transcripteur_wer_le_plus_bas_sous_contraintes() -> None:
 def test_transcripteur_trop_lent_bloque() -> None:
     with pytest.raises(ValidationGateError):
         choisir_transcripteur([_whisper("lent", 0.01, 1.5, 500)], 1.0, 3000)
+
+
+def test_etiquettes_ci_en_local() -> None:
+    """Hors de GitHub Actions, seule l'origine est indiquée."""
+    assert etiquettes_ci({}) == {"origine": "local"}
+
+
+def test_etiquettes_ci_dans_github_actions() -> None:
+    """Dans la CI, le run est relié à son commit et à la page du run GitHub."""
+    env = {
+        "GITHUB_ACTIONS": "true",
+        "GITHUB_SHA": "33c3ac6abcdef0123456789",
+        "GITHUB_REF_NAME": "main",
+        "GITHUB_SERVER_URL": "https://github.com",
+        "GITHUB_REPOSITORY": "zakaria-lab/MeetingMind",
+        "GITHUB_RUN_ID": "52588080305",
+    }
+    assert etiquettes_ci(env) == {
+        "origine": "github-actions",
+        "commit": "33c3ac6abcde",
+        "branche": "main",
+        "run_github": "https://github.com/zakaria-lab/MeetingMind/actions/runs/52588080305",
+    }

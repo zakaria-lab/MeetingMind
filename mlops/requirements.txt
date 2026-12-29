@@ -1,3 +1,4 @@
 # Sélection du champion (CI et local) : suivi des expériences et registre de modèles.
-mlflow>=3,<4
+# Même version que le serveur hébergé (ghcr.io/mlflow/mlflow:v3.19.0).
+mlflow==3.19.0
 pytest
