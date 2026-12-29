@@ -175,3 +175,17 @@ est conservé. La portée reste la même : ce dépôt, environnement `production
 - **Limites** : mémoire B1 (1,75 Go) partagée par trois applications ; SQLite sur stockage réseau
   (lent au premier démarrage). Pour un usage réel : n8n sur PostgreSQL.
 - La règle « n8n reste en local » de `CLAUDE.md` n'a pas été modifiée (fichier de l'utilisateur).
+
+### 2026-12-29 : API Azure branchée sur le n8n hébergé
+
+- `N8N_SHARED_SECRET` et `N8N_WEBHOOK_URL` (n8n hébergé) définis sur l'App Service de l'API par
+  l'utilisateur, workflows importés et activés. Vérifié sans afficher le secret : webhook sans secret
+  → 403, avec le secret (charge utile sans tâche) → 200 ; `GET /n8n/tasks` avec le secret → 200,
+  faux secret → 401.
+- **Tests de fumée du déploiement** étendus : `GET /healthz/readiness` de n8n, webhook sans secret → 403,
+  `GET /n8n/tasks` avec un faux secret → 401. URL de n8n : variable GitHub `AZURE_N8N_URL`, avec
+  l'adresse actuelle par défaut.
+- **Script de tunnel corrigé** : à l'arrêt, il retirait `N8N_WEBHOOK_URL`, ce qui aurait coupé le n8n
+  hébergé. Il remet maintenant la valeur d'avant la démonstration.
+- `CLAUDE.md` (fichier local, non versionné) mis à jour à la demande de l'utilisateur : la règle
+  « n8n reste en local » devient « n8n hébergé sur Azure, local pour le développement ».

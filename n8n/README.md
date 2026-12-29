@@ -148,6 +148,9 @@ Remarque : chaque envoi (validation ou renvoi) renvoie aussi l'e-mail au respons
    - `N8N_WEBHOOK_URL` = `https://meetingmind-n8n-clkjv.azurewebsites.net/webhook/meetingmind`.
 
    Ajouter le secret **avant ou en même temps** que l'URL : l'API refuse de démarrer avec une URL sans secret.
+   *Fait le 2026-12-29 ; vérifié : webhook sans secret → 403, avec le secret → 200 ; `GET /n8n/tasks`
+   avec le secret → 200, avec un faux secret → 401.* Les tests de fumée du pipeline vérifient à chaque
+   déploiement que n8n est prêt et que le webhook refuse un appel sans secret.
 5. Faire le test de bout en bout ci-dessus depuis `https://meetingmind-clkjv.azurewebsites.net`
    (dans l'étape 4, remplacer `http://127.0.0.1:8000` par l'URL de l'API Azure, avec un jeton).
 
@@ -166,7 +169,8 @@ Solution de secours si l'instance Azure n'est pas utilisable. Le script `scripts
 2. il ouvre un tunnel Cloudflare rapide (`https://<aléatoire>.trycloudflare.com`, sans compte)
    vers `http://localhost:5678` ;
 3. il écrit `N8N_WEBHOOK_URL` sur l'App Service (l'API redémarre, environ 1 minute) ;
-4. à l'arrêt (Ctrl+C), il retire `N8N_WEBHOOK_URL` : l'API revient à l'intégration désactivée.
+4. à l'arrêt (Ctrl+C), il remet la valeur précédente de `N8N_WEBHOOK_URL` (le n8n hébergé) ;
+   si elle était absente, il retire le paramètre.
 
 ### Une seule fois
 

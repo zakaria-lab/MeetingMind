@@ -11,8 +11,12 @@
     3. ouvre un tunnel Cloudflare rapide (https://<aléatoire>.trycloudflare.com,
        sans compte) vers http://localhost:5678 ;
     4. écrit N8N_WEBHOOK_URL sur l'App Service (l'API redémarre, environ 1 min) ;
-    5. à l'arrêt (Ctrl+C), retire N8N_WEBHOOK_URL (intégration désactivée
-       proprement) et arrête n8n et le tunnel.
+    5. à l'arrêt (Ctrl+C), remet la valeur précédente de N8N_WEBHOOK_URL
+       (en général le n8n hébergé sur Azure ; si elle était absente, le
+       paramètre est retiré) et arrête n8n et le tunnel.
+
+  Solution de secours : en temps normal, l'API Azure utilise le n8n hébergé
+  (https://meetingmind-n8n-clkjv.azurewebsites.net).
 
   L'adresse du tunnel change à chaque lancement : relancer ce script avant
   chaque démonstration. Aucun secret n'est lu ni affiché par ce script.
@@ -56,6 +60,8 @@ $journal = Join-Path $env:TEMP "meetingmind-tunnel.log"
 Remove-Item $journal -ErrorAction SilentlyContinue
 $n8n = $null
 $tunnel = $null
+# Valeur actuelle de l'URL du webhook (pas un secret), remise en place à l'arrêt.
+$webhookPrecedent = & $az webapp config appsettings list --name $ApiName --resource-group $ResourceGroup --query "[?name=='N8N_WEBHOOK_URL'].value" -o tsv --only-show-errors
 
 try {
     # 2. n8n local, qui rappelle l'API Azure.
@@ -90,14 +96,19 @@ try {
     Write-Host ""
     Write-Host "Prêt. Webhook n8n : $webhook"
     Write-Host "L'API Azure redémarre (environ 1 minute) avant de pouvoir l'appeler."
-    Write-Host "Ctrl+C pour terminer : l'intégration sera désactivée proprement."
+    Write-Host "Ctrl+C pour terminer : le webhook précédent sera remis en place."
     while (-not $n8n.HasExited -and -not $tunnel.HasExited) { Start-Sleep -Seconds 5 }
     Write-Warning "n8n ou le tunnel s'est arrêté."
 }
 finally {
-    # 5. Retour à l'état sans n8n : la validation reste possible, sans envoi.
-    Write-Host "Désactivation de l'intégration n8n sur Azure..."
-    & $az webapp config appsettings delete --name $ApiName --resource-group $ResourceGroup --setting-names N8N_WEBHOOK_URL --output none --only-show-errors
+    # 5. Retour à l'état d'avant la démonstration.
+    if ($webhookPrecedent) {
+        Write-Host "Retour au webhook précédent : $webhookPrecedent"
+        & $az webapp config appsettings set --name $ApiName --resource-group $ResourceGroup --settings "N8N_WEBHOOK_URL=$webhookPrecedent" --output none --only-show-errors
+    } else {
+        Write-Host "Désactivation de l'intégration n8n sur Azure..."
+        & $az webapp config appsettings delete --name $ApiName --resource-group $ResourceGroup --setting-names N8N_WEBHOOK_URL --output none --only-show-errors
+    }
     if ($tunnel -and -not $tunnel.HasExited) { Stop-Process -Id $tunnel.Id -Force }
     if ($n8n -and -not $n8n.HasExited) { & taskkill.exe /PID $n8n.Id /T /F | Out-Null }
     Write-Host "Terminé."
