@@ -209,8 +209,13 @@ est conservé. La portée reste la même : ce dépôt, environnement `production
   pour que le client de la CI ait la même version que le serveur.
 - **Pull requests** : base SQLite locale (artefact `mlflow-reports`), pour ne jamais déplacer l'alias
   `champion` sans déploiement. Chaque run porte les tags `origine`, `commit`, `branche`, `run_github`.
-- **Commande de démarrage** versionnée dans `mlops/serveur-mlflow.sh`, appliquée par
-  `mlops/deployer_serveur_mlflow.py` (`az rest`, sans problème de guillemets sous Windows).
+- **Démarrage** : script versionné dans `mlops/serveur-mlflow.sh`, déposé sur
+  `/home/mlflow/demarrage.sh` (API de fichiers Kudu) par `mlops/deployer_serveur_mlflow.py` ; la
+  commande de démarrage est `sh /home/mlflow/demarrage.sh`. Raison : App Service découpe la commande
+  d'un conteneur sur les espaces sans tenir compte des guillemets, un `sh -c '...'` y échouait
+  (« Unterminated quoted string »), alors que le même essai passait sous Docker en local.
+- **Premier démarrage lent** (environ 10 minutes : installation de Flask-WTF et création des bases
+  SQLite sur le stockage réseau). `WEBSITES_CONTAINER_START_TIME_LIMIT=600`.
 - **Limites** : SQLite sur le stockage réseau de l'App Service (faible volume : deux runs par
   pipeline) ; mémoire du B1 partagée par 4 applications (MLflow limité à 2 workers). Le mot de passe
   administrateur n'est lu qu'à la création de la base d'authentification : pour le changer ensuite,

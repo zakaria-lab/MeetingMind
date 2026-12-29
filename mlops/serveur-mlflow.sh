@@ -1,6 +1,6 @@
 # Commande de démarrage du serveur MLflow hébergé (web app meetingmind-mlflow-clkjv,
-# image ghcr.io/mlflow/mlflow:v3.19.0). Une commande par ligne : le script
-# mlops/deployer_serveur_mlflow.py les joint et les écrit dans la configuration de l'App Service.
+# image ghcr.io/mlflow/mlflow:v3.19.0). mlops/deployer_serveur_mlflow.py dépose ce fichier sur
+# /home/mlflow/demarrage.sh ; la commande de démarrage de l'App Service est « sh /home/mlflow/demarrage.sh ».
 # Aucun secret ici : MLFLOW_ADMIN_PASSWORD et MLFLOW_FLASK_SERVER_SECRET_KEY sont des
 # paramètres de l'App Service.
 set -e
