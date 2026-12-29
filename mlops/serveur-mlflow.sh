@@ -5,7 +5,7 @@
 # paramètres de l'App Service.
 set -e
 test -n "$MLFLOW_ADMIN_PASSWORD" || (echo "MLFLOW_ADMIN_PASSWORD manquant : serveur non démarré" && exit 1)
-pip install --no-cache-dir --disable-pip-version-check -q "Flask-WTF<2"
+pip install --only-binary :all: --no-cache-dir --disable-pip-version-check -q "Flask-WTF<2"
 mkdir -p /home/mlflow/artifacts
 printf "[mlflow]\ndefault_permission = READ\ndatabase_uri = sqlite:////home/mlflow/basic_auth.db\nadmin_username = %s\nadmin_password = %s\nauthorization_function = mlflow.server.auth:authenticate_request_basic_auth\n" "$MLFLOW_ADMIN_USER" "$MLFLOW_ADMIN_PASSWORD" > /tmp/auth.ini
 export MLFLOW_AUTH_CONFIG_PATH=/tmp/auth.ini

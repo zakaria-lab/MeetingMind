@@ -203,7 +203,8 @@ est conservé. La portée reste la même : ce dépôt, environnement `production
   (`MLFLOW_ADMIN_PASSWORD`) et dans le secret GitHub `MLFLOW_TRACKING_PASSWORD` ; le serveur refuse de
   démarrer sans lui. Clé CSRF aléatoire (`MLFLOW_FLASK_SERVER_SECRET_KEY`), jamais affichée.
   `--allowed-hosts` limité au nom de l'application. HTTPS seul, TLS 1.2, FTP désactivé.
-- **Dépendance** : `Flask-WTF<2` installé au démarrage du conteneur (exigé par l'authentification de
+- **Dépendance** : `Flask-WTF<2` installé au démarrage du conteneur, en paquets binaires seulement
+  (`--only-binary :all:`, aucun script d'installation exécuté ; exigé par la Quality Gate, règle `shell:S8541`) (exigé par l'authentification de
   MLflow 3.19, absent de l'image officielle). `mlops/requirements.txt` épinglé sur `mlflow==3.19.0`
   pour que le client de la CI ait la même version que le serveur.
 - **Pull requests** : base SQLite locale (artefact `mlflow-reports`), pour ne jamais déplacer l'alias
